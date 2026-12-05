@@ -1,0 +1,149 @@
+{
+  "onboarding": {
+    "title": "Know what is in your fridge",
+    "photo": "Photo of the package",
+    "alerts": "Expiry alerts",
+    "recipes": "Recipes from what you have",
+    "start": "Start"
+  },
+  "tabs": {
+    "products": "Products",
+    "recipes": "Recipes",
+    "alerts": "Alerts",
+    "profile": "Profile",
+    "addPhoto": "Add by photo"
+  },
+  "inventory": {
+    "title": "Products",
+    "statExpired": "Expired",
+    "statSoon": "Soon",
+    "statFresh": "Fresh",
+    "fridge": "Fridge",
+    "freezer": "Freezer",
+    "notMine": "Not mine",
+    "dragHint": "Drag items between shelves",
+    "emptyTitle": "The fridge is empty",
+    "emptyText": "Take a photo of your first product",
+    "search": "Search products",
+    "searchOpen": "Search",
+    "searchClose": "Close search",
+    "nothingFound": "Nothing found"
+  },
+  "shelves": {
+    "top": "Top shelf",
+    "mid": "Middle shelf",
+    "low": "Bottom shelf",
+    "door": "Door",
+    "ftop": "Top drawer",
+    "flow": "Bottom drawer"
+  },
+  "freshness": {
+    "expired": "Expired",
+    "today": "Today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "months": "{{count}} mo"
+  },
+  "camera": {
+    "close": "Close",
+    "title": "Point at the package",
+    "reading": "Reading name and date",
+    "name": "Name",
+    "date": "Date",
+    "barcode": "Barcode",
+    "shoot": "Take photo"
+  },
+  "review": {
+    "back": "Back",
+    "title": "Recognized",
+    "fromPackage": "from package",
+    "quantity": "Quantity",
+    "pcs": "pcs",
+    "less": "Less",
+    "more": "More",
+    "bestBefore": "Best before",
+    "shelf": "Shelf",
+    "checkPackage": "Check the date on the package before saving.",
+    "save": "Save"
+  },
+  "product": {
+    "back": "Back",
+    "delete": "Delete",
+    "tips": "Storage tips",
+    "where": "Where to keep",
+    "howLong": "How long",
+    "keepFresh": "To keep it fresh",
+    "hint": "Guidelines. Check the package.",
+    "recipes": "Recipes",
+    "used": "Used",
+    "moveTo": "Move to:",
+    "keep": "Keep",
+    "betterSpot": "{{name}}: better spot available",
+    "goodSpot": "Good spot: {{shelf}}",
+    "moved": "Moved: {{name}}",
+    "added": "Added: {{name}}",
+    "usedToast": "Used: {{name}}"
+  },
+  "foreign": {
+    "title": "Someone else’s item",
+    "description": "Mark the space taken by someone else’s item. It is not tracked and sends no alerts.",
+    "notTracked": "Expiry is not tracked",
+    "notYours": "Not yours: no reminders. Move it to free up space.",
+    "add": "Add",
+    "cancel": "Cancel",
+    "owners": {
+      "0": "Neighbour",
+      "1": "Flatmate",
+      "2": "Colleague",
+      "3": "Guest"
+    }
+  },
+  "recipes": {
+    "title": "What to cook",
+    "search": "Dish or ingredient",
+    "save": "Save recipe",
+    "source": "Recipes are picked by AI (Gemini)",
+    "nothingFound": "Nothing found",
+    "allSet": "All set",
+    "missing": "Missing {{count}}",
+    "minutes": "{{count}} min",
+    "filters": {
+      "all": "All",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "quick": "Under 20 min",
+      "vegetarian": "Vegetarian",
+      "mine": "From my items"
+    },
+    "needMore": "Add more products to get recipes"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "expired": "{{name}} expired",
+    "expiresToday": "{{name}} expires today",
+    "expiresTomorrow": "{{name}} expires tomorrow",
+    "expiresIn": "{{name}} expires in {{count}} days",
+    "empty": "All fresh — nothing is expiring"
+  },
+  "settings": {
+    "title": "Profile",
+    "account": "Your account",
+    "anonymous": "Anonymous · no sign-up",
+    "theme": "Theme",
+    "language": "Language",
+    "notifications": "Notifications",
+    "reminderAt": "Reminder at {{time}}",
+    "instant": "Instant warnings",
+    "lead": "Notify before",
+    "days": "days",
+    "less": "Less",
+    "more": "More",
+    "themes": {
+      "chrome": "Chrome",
+      "mint": "Mint",
+      "amber": "Amber",
+      "light": "Light"
+    }
+  }
+}
