@@ -8,14 +8,15 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavThemeProvider } fro
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSettingsStore } from '@/features/settings';
+import { useDatabase } from '@/services/db';
 import { i18n, initI18n } from '@/shared/i18n';
-import { ThemeProvider } from '@/shared/theme';
-import { AppBackground, ToastHost } from '@/shared/ui';
+import { space, ThemeProvider } from '@/shared/theme';
+import { AppBackground, ErrorState, ToastHost } from '@/shared/ui';
 
 void SplashScreen.preventAutoHideAsync();
 // MMKV читається синхронно — мова відома ще до першого рендера.
@@ -27,6 +28,8 @@ export default function RootLayout() {
     Manrope_600SemiBold,
     Manrope_800ExtraBold,
   });
+  // Міграції SQLite до першого екрана: інвентар читається лише з готової схеми.
+  const database = useDatabase();
   const themeName = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
 
@@ -35,8 +38,9 @@ export default function RootLayout() {
   }, [language]);
 
   useEffect(() => {
-    if (fontsLoaded || fontError) void SplashScreen.hideAsync();
-  }, [fontsLoaded, fontError]);
+    const dbSettled = database.ready || database.error;
+    if ((fontsLoaded || fontError) && dbSettled) void SplashScreen.hideAsync();
+  }, [fontsLoaded, fontError, database.ready, database.error]);
 
   const isLight = themeName === 'light';
   // Фон малює AppBackground — навігатори прозорі.
@@ -45,7 +49,7 @@ export default function RootLayout() {
     return { ...base, colors: { ...base.colors, background: 'transparent', card: 'transparent' } };
   }, [isLight]);
 
-  if (!fontsLoaded && !fontError) return null;
+  if ((!fontsLoaded && !fontError) || (!database.ready && !database.error)) return null;
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -53,15 +57,21 @@ export default function RootLayout() {
         <ThemeProvider name={themeName}>
           <NavThemeProvider value={navTheme}>
             <AppBackground />
-            <Stack
-              screenOptions={{ headerShown: false, contentStyle: styles.transparent, animation: 'fade' }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen
-                name="add"
-                options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-              />
-            </Stack>
+            {database.error ? (
+              <View style={styles.fatal}>
+                <ErrorState title={i18n.t('app.dbError')} />
+              </View>
+            ) : (
+              <Stack
+                screenOptions={{ headerShown: false, contentStyle: styles.transparent, animation: 'fade' }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen
+                  name="add"
+                  options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+                />
+              </Stack>
+            )}
             <ToastHost />
             <StatusBar style={isLight ? 'dark' : 'light'} />
           </NavThemeProvider>
@@ -74,4 +84,5 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   transparent: { backgroundColor: 'transparent' },
+  fatal: { flex: 1, justifyContent: 'center', padding: space.screenX },
 });

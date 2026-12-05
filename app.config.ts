@@ -29,7 +29,16 @@ const config: ExpoConfig = {
     favicon: './assets/images/favicon.png',
   },
   plugins: [
-    'expo-router',
+    [
+      'expo-router',
+      {
+        // SQLite у вебі (перегляд під час розробки) потребує SharedArrayBuffer.
+        headers: {
+          'Cross-Origin-Embedder-Policy': 'credentialless',
+          'Cross-Origin-Opener-Policy': 'same-origin',
+        },
+      },
+    ],
     'expo-localization',
     [
       'expo-splash-screen',

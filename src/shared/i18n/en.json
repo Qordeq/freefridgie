@@ -145,5 +145,8 @@
       "amber": "Amber",
       "light": "Light"
     }
+  },
+  "app": {
+    "dbError": "Could not open the database. Restart the app."
   }
 }

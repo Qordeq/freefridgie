@@ -21,6 +21,8 @@ module.exports = defineConfig([
       'design/*',
       'supabase/functions/*',
       'coverage/*',
+      // Згенеровано drizzle-kit — не правимо вручну.
+      'src/services/db/migrations/*',
     ],
   },
   {

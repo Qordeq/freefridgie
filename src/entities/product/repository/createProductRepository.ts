@@ -1,0 +1,185 @@
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+
+import { products } from '@/services/db/schema';
+import type { SyncDb } from '@/services/db/types';
+import { normalizeBarcode, parseIsoDate } from '@/shared/lib';
+
+import {
+  QUANTITY_MAX,
+  QUANTITY_MIN,
+  zoneOfShelf,
+  type NewProduct,
+  type Product,
+  type ProductPatch,
+  type Shelf,
+} from '../model/types';
+
+export type ProductRepositoryDeps = {
+  uuid: () => string;
+  now: () => Date;
+};
+
+export type ProductValidationIssue = 'name' | 'expiresOn' | 'quantity' | 'owner' | 'barcode' | 'shelf';
+
+export class ProductValidationError extends Error {
+  constructor(readonly issue: ProductValidationIssue) {
+    super(`Invalid product: ${issue}`);
+    this.name = 'ProductValidationError';
+  }
+}
+
+type Draft = Pick<
+  Product,
+  'name' | 'expiresOn' | 'quantity' | 'isForeign' | 'owner' | 'barcode' | 'zone' | 'shelf'
+>;
+
+/** Інваріанти продукту — ті самі, що й CHECK-обмеження в SQLite, але з людськими помилками. */
+function validate(p: Draft): Draft {
+  const name = p.name.trim();
+  if (!name) throw new ProductValidationError('name');
+  if (!Number.isInteger(p.quantity) || p.quantity < QUANTITY_MIN || p.quantity > QUANTITY_MAX) {
+    throw new ProductValidationError('quantity');
+  }
+  if (p.expiresOn !== null && !parseIsoDate(p.expiresOn)) throw new ProductValidationError('expiresOn');
+  // Дата необов'язкова лише для чужих продуктів (їхній термін не відстежується).
+  if (!p.isForeign && p.expiresOn === null) throw new ProductValidationError('expiresOn');
+  if (p.isForeign ? p.owner === null || p.owner < 0 || p.owner > 3 : p.owner !== null) {
+    throw new ProductValidationError('owner');
+  }
+  let barcode = p.barcode;
+  if (barcode !== null) {
+    barcode = normalizeBarcode(barcode);
+    if (!barcode) throw new ProductValidationError('barcode');
+  }
+  if (zoneOfShelf(p.shelf) !== p.zone) throw new ProductValidationError('shelf');
+  return { ...p, name, barcode };
+}
+
+/**
+ * CRUD продуктів поверх синхронної Drizzle-БД.
+ * Фабрика (а не синглтон) — щоб тестувати на справжній SQLite (better-sqlite3).
+ */
+export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps) {
+  const byId = (id: string) => eq(products.id, id);
+
+  /** Активні продукти: спершу ті, що псуються раніше; без дати (чужі) — у кінці. */
+  const activeQuery = () =>
+    db
+      .select()
+      .from(products)
+      .where(eq(products.status, 'active'))
+      .orderBy(sql`${products.expiresOn} IS NULL`, asc(products.expiresOn), asc(products.addedAt));
+
+  const getById = (id: string): Product | null => db.select().from(products).where(byId(id)).get() ?? null;
+
+  const close = (ids: string[], status: 'consumed' | 'discarded'): number => {
+    if (ids.length === 0) return 0;
+    const res = db
+      .update(products)
+      .set({ status, closedAt: deps.now().toISOString() })
+      .where(and(inArray(products.id, ids), eq(products.status, 'active')))
+      .returning({ id: products.id })
+      .all();
+    return res.length;
+  };
+
+  const repo = {
+    activeQuery,
+
+    listActive: (): Product[] => activeQuery().all(),
+
+    getById,
+
+    add(input: NewProduct): Product {
+      const isForeign = input.isForeign ?? false;
+      const shelf: Shelf = input.shelf ?? (input.zone === 'freezer' ? 'ftop' : 'mid');
+      const draft = validate({
+        name: input.name,
+        expiresOn: input.expiresOn,
+        quantity: input.quantity ?? 1,
+        isForeign,
+        owner: isForeign ? (input.owner ?? 0) : null,
+        barcode: input.barcode ?? null,
+        zone: input.zone ?? zoneOfShelf(shelf),
+        shelf,
+      });
+      return db
+        .insert(products)
+        .values({
+          ...draft,
+          id: deps.uuid(),
+          category: input.category ?? 'other',
+          expiryKind: input.expiryKind ?? null,
+          source: input.source ?? null,
+          status: 'active',
+          addedAt: deps.now().toISOString(),
+        })
+        .returning()
+        .get();
+    },
+
+    /** Часткове оновлення; повертає оновлений продукт або null, якщо його немає. */
+    update(id: string, patch: ProductPatch): Product | null {
+      const current = getById(id);
+      if (!current) return null;
+      const shelf = patch.shelf ?? current.shelf;
+      const draft = validate({
+        name: patch.name ?? current.name,
+        expiresOn: patch.expiresOn !== undefined ? patch.expiresOn : current.expiresOn,
+        quantity: patch.quantity ?? current.quantity,
+        isForeign: current.isForeign,
+        owner: patch.owner !== undefined ? patch.owner : current.owner,
+        barcode: patch.barcode !== undefined ? patch.barcode : current.barcode,
+        // Переміщення на полицю іншої зони змінює й зону.
+        zone: patch.shelf ? zoneOfShelf(shelf) : (patch.zone ?? current.zone),
+        shelf,
+      });
+      return (
+        db
+          .update(products)
+          .set({
+            ...draft,
+            category: patch.category ?? current.category,
+            expiryKind: patch.expiryKind !== undefined ? patch.expiryKind : current.expiryKind,
+          })
+          .where(byId(id))
+          .returning()
+          .get() ?? null
+      );
+    },
+
+    /** Перемістити на іншу полицю (перетягування, «Перемістити: …»). */
+    move(id: string, shelf: Shelf): Product | null {
+      return repo.update(id, { shelf });
+    },
+
+    /** «Використано» / «Приготував»: продукти з'їдено. Повертає кількість змінених. */
+    markConsumed: (ids: string | string[]): number => close(Array.isArray(ids) ? ids : [ids], 'consumed'),
+
+    /** «Викинув»: продукт зіпсувався. */
+    markDiscarded: (id: string): number => close([id], 'discarded'),
+
+    /** «Видалити (додано помилково)» — без сліду в історії. */
+    remove(id: string): boolean {
+      return db.delete(products).where(byId(id)).returning({ id: products.id }).all().length > 0;
+    },
+
+    /** Локальна історія: останній продукт з таким штрихкодом (джерело «з історії»). */
+    findLatestByBarcode(barcode: string): Product | null {
+      const code = normalizeBarcode(barcode);
+      if (!code) return null;
+      return (
+        db
+          .select()
+          .from(products)
+          .where(eq(products.barcode, code))
+          .orderBy(desc(products.addedAt))
+          .limit(1)
+          .get() ?? null
+      );
+    },
+  };
+  return repo;
+}
+
+export type ProductRepository = ReturnType<typeof createProductRepository>;
