@@ -74,7 +74,10 @@
     "backend:link": "supabase link",
     "backend:db": "supabase db push",
     "backend:secrets": "supabase secrets set --env-file supabase/.env",
-    "backend:deploy": "supabase functions deploy scan-product suggest-recipes --use-api"
+    "backend:deploy": "supabase functions deploy scan-product suggest-recipes --use-api",
+    "e2e": "maestro test .maestro",
+    "build:apk": "eas build --platform android --profile preview",
+    "build:dev": "eas build --platform android --profile development"
   },
   "private": true,
   "jest": {

@@ -1,0 +1,14 @@
+# Спільний старт: чистий застосунок, онбординг пропущено «Почати».
+appId: com.freefridgie.app
+tags:
+  - util
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: deny
+      camera: deny
+- tapOn:
+    id: onboarding-start
+- assertVisible:
+    id: inventory-screen

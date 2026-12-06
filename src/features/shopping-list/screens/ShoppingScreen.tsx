@@ -112,6 +112,7 @@ function Row({ item }: { item: ShoppingItem }) {
         onPress={() => repo.setDone(item.id, !item.done)}
         accessibilityRole="checkbox"
         accessibilityLabel={item.name}
+        accessibilityState={{ checked: item.done }}
         scaleTo={0.97}
         style={styles.check}
         testID={`shopping-item-${item.name}`}>

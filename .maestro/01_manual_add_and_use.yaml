@@ -1,0 +1,27 @@
+# Ручне додавання без інтернету → продукт на полиці → «Використано».
+# Латинські назви: Maestro не вводить кирилицю на Android.
+appId: com.freefridgie.app
+name: Manual add, open product, mark as used
+---
+- runFlow: _start.yaml
+- evalScript: ${output.tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)}
+- openLink: freefridgie://add/manual?expiresOn=${output.tomorrow}
+- assertVisible:
+    id: manual-screen
+- tapOn:
+    id: form-name
+- inputText: Kefir
+- hideKeyboard
+- tapOn:
+    id: form-save
+- assertVisible:
+    id: inventory-screen
+- assertVisible: Kefir
+- tapOn: Kefir
+- assertVisible:
+    id: product-screen
+- tapOn:
+    id: product-used
+- assertVisible:
+    id: inventory-screen
+- assertNotVisible: Kefir

@@ -1,6 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityState,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { fixed, fontSize, radius, size, useTheme } from '@/shared/theme';
@@ -19,6 +26,7 @@ export function PressableScale({
   scaleTo = 0.93,
   testID,
   hitSlop,
+  accessibilityState,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -30,9 +38,12 @@ export function PressableScale({
   testID?: string;
   /** Розширення зони дотику до 44×44 для дрібних кнопок. */
   hitSlop?: number;
+  /** checked / selected для чекбоксів і перемикачів (читачі екрана). */
+  accessibilityState?: AccessibilityState;
 }) {
   return (
     <Pressable
+      accessibilityState={accessibilityState}
       testID={testID}
       hitSlop={hitSlop}
       onPress={onPress}
@@ -54,6 +65,7 @@ export function IconButton({
   color,
   fill,
   testID,
+  selected,
 }: {
   icon: IconName;
   label: string;
@@ -62,11 +74,14 @@ export function IconButton({
   color?: string;
   fill?: string;
   testID?: string;
+  /** Стан «увімкнено» (напр. ♥ збереженого рецепта). */
+  selected?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <PressableScale
       testID={testID}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onPress}
       accessibilityLabel={label}
       style={[

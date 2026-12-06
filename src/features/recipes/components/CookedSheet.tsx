@@ -83,6 +83,7 @@ function Row({ item, checked, onPress }: { item: IngredientView; checked: boolea
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityLabel={item.name}
+      accessibilityState={{ checked }}
       scaleTo={0.97}
       testID={`cooked-item-${item.productId}`}>
       <Glass style={styles.row}>

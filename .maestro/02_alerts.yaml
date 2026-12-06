@@ -1,0 +1,14 @@
+# Продукт, що псується сьогодні, з'являється у вкладці «Сповіщення».
+appId: com.freefridgie.app
+name: Expiring product shows in alerts
+---
+- runFlow: _start.yaml
+- evalScript: ${output.today = new Date().toISOString().slice(0, 10)}
+- openLink: freefridgie://add/manual?name=Yogurt&expiresOn=${output.today}
+- tapOn:
+    id: form-save
+- assertVisible: Yogurt
+- tapOn: Сповіщення
+- assertVisible:
+    id: alerts-screen
+- assertVisible: Yogurt

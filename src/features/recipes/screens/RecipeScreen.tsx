@@ -84,6 +84,7 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
           label={t('recipes.save')}
           color={favorite ? HEART : colors.t}
           fill={favorite ? HEART : 'none'}
+          selected={favorite}
           onPress={() => toggleFavorite(recipe)}
           testID="recipe-fav"
         />

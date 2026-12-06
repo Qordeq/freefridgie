@@ -1,46 +1,111 @@
-# FreeFridgie — стартовий пакет
+# FreeFridgie
 
-> ⚠️ Ця папка містить **секретний ключ Gemini** (`supabase/.env`).
-> Не викладай її на GitHub, у групу чи у звіт. Для звіту бери лише `FreeFridgie_SPEC.md`.
+Мобільний застосунок (Android / iOS) для студентів: що лежить у холодильнику, коли воно зіпсується
+і що з цього приготувати. Продукт додається одним фото (штрихкод + назва + дата),
+нагадування приходять локально, рецепти підбирає ШІ з пріоритетом продуктів, що псуються.
 
-## Що в папці
+- Дизайн — `design/fridge.html` (відтворено 1:1), логіка — `FreeFridgie_SPEC.md`.
+- Рішення щодо розбіжностей і доповнень до дизайну — `docs/DECISIONS.md`.
+- Стартова інструкція пакета — `docs/STARTER.md`.
 
-| Файл / папка | Призначення |
-|---|---|
-| `README.md` | Ця інструкція (для тебе) |
-| `PROMPT.md` | **Промпт для ШІ-агента** — скопіювати й вставити першим повідомленням |
-| `FreeFridgie_SPEC.md` | Повна технічна специфікація (архітектура, логіка, ШІ, бекенд, план) |
-| `design/` | **Сюди поклади свій HTML-дизайн** (+ css, шрифти, картинки, якщо є окремо) |
-| `supabase/.env` | Секрети бекенду: ключ Gemini, моделі, ліміти |
-| `.gitignore` | Щоб секрети не потрапили в Git |
+## Стек
 
-## Що встановити на комп'ютер
+Expo SDK 58 · React Native · TypeScript strict · Expo Router · SQLite + Drizzle · zustand + MMKV ·
+TanStack Query · i18next (uk/en) · expo-camera (штрихкоди на пристрої) · expo-notifications (локальні) ·
+Supabase (анонімний вхід, ліміти, Edge Functions з Gemini; Groq — запасний для рецептів).
 
-1. **Node.js LTS** — https://nodejs.org
-2. **Git** — https://git-scm.com
-3. **Claude Code** (програма, у якій працюватиме агент) — десктопний застосунок Claude, вкладка **Code**
-   (альтернатива — Cursor, але промпт розрахований на Claude Code)
-4. Пізніше агент попросить: **Supabase CLI**, акаунти **supabase.com** і **expo.dev**.
-5. На телефон (Android): застосунок агент встановить як dev build через EAS або через USB.
+Архітектура — feature-based (SPEC §3): `src/app` (тонкі маршрути) → `src/features/*` → `src/entities/*` →
+`src/services/*` → `src/shared/*`. Напрям залежностей перевіряє ESLint (`eslint-plugin-boundaries`).
 
-## Порядок дій
+## Безпека ключів
 
-1. Розпакуй папку `FreeFridgie` туди, де зберігаєш проєкти (наприклад, `Документи\FreeFridgie`).
-2. Поклади свій HTML-файл дизайну в папку `design/`
-   (якщо є окремі `.css`, шрифти, картинки — поклади їх поруч, зберігаючи структуру).
-3. Відкрий Claude Code → **вибери папку `FreeFridgie`** як папку проєкту.
-4. Відкрий `PROMPT.md`, скопіюй усе під лінією і встав першим повідомленням.
-5. Агент спершу надішле **аналіз дизайну** (Крок 0): таблицю екранів, питання. Дай відповіді.
-6. Далі він піде по етапах 1–9. Після кожного — звіт. Перевіряй на телефоні.
-7. Коли агент зупиниться і попросить щось зробити (акаунт Supabase, вхід, дозволи) — виконай його інструкцію.
+- Застосунок знає **лише** `EXPO_PUBLIC_SUPABASE_URL` і `EXPO_PUBLIC_SUPABASE_ANON_KEY` (файл `.env`, приклад — `.env.example`).
+- Ключі Gemini / Groq / service-role живуть **тільки** в `supabase/.env` → `npm run backend:secrets` → Edge Functions.
+- `.env` і `supabase/.env` у `.gitignore`. Ніколи не створюйте змінних `EXPO_PUBLIC_GEMINI_*` / `EXPO_PUBLIC_GROQ_*`.
 
-## Поради
+## 1. Встановити залежності
 
-- Дизайн не повинен змінюватися. Якщо агент щось «покращив» — напиши:
-  *«Поверни як у HTML-дизайні, дизайн змінювати заборонено»*.
-- Якщо агент загубився: *«Перечитай FreeFridgie_SPEC.md розділ N і PROMPT.md, продовж з етапу N»*.
-- Один етап — одна розмова, якщо контекст стає завеликим: почни нову розмову з
-  *«Продовжуємо FreeFridgie з етапу N. Прочитай PROMPT.md і FreeFridgie_SPEC.md»*.
-- Перед стартом перевір промпти розпізнавання прямо в **aistudio.google.com** на 5–10 фото справжніх пакувань.
-- Якщо ключ Gemini колись потрапить у публічний доступ — видали його в AI Studio («Delete key»),
-  створи новий і заміни в `supabase/.env`.
+```powershell
+npm install
+```
+
+## 2. Бекенд (один раз)
+
+Покроково — у [`docs/BACKEND_SETUP.md`](docs/BACKEND_SETUP.md): проєкт Supabase, анонімний вхід,
+`npm run backend:link`, `npm run backend:db`, `npm run backend:secrets`, `npm run backend:deploy`,
+потім `.env` з URL і anon-ключем. Без бекенду все, крім розпізнавання фото й рецептів, працює офлайн.
+
+## 3. Запуск на телефоні (dev build)
+
+Застосунок використовує нативні модулі (MMKV, SQLite, камера), тому Expo Go не підходить — потрібен dev build.
+
+1. Акаунт на <https://expo.dev> (безкоштовний).
+2. Вхід і прив'язка проєкту (один раз):
+   ```powershell
+   npx eas-cli login
+   ```
+   ```powershell
+   npx eas-cli init
+   ```
+   Конфіг у нас `app.config.ts`, тому `eas init` не допише його сам, а покаже `projectId`:
+   додайте його в `app.config.ts` → `extra: { eas: { projectId: '…' } }` (це публічне значення, не секрет).
+3. Публічні змінні для збірок у хмарі (`.env` у хмару не потрапляє). Для кожного середовища
+   (`development`, `preview`, `production`) — дві команди, значення з вашого `.env`:
+   ```powershell
+   npx eas-cli env:create --environment development --name EXPO_PUBLIC_SUPABASE_URL --value "https://xxxx.supabase.co" --visibility plaintext
+   ```
+   ```powershell
+   npx eas-cli env:create --environment development --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key>" --visibility plaintext
+   ```
+4. Збірка dev-клієнта (≈ 15 хв у черзі EAS), потім відкрийте посилання/QR з консолі на телефоні й встановіть APK:
+   ```powershell
+   npm run build:dev
+   ```
+5. Сервер розробки (телефон і комп'ютер в одній Wi-Fi мережі):
+   ```powershell
+   npx expo start --dev-client
+   ```
+
+## 4. APK для встановлення / здачі
+
+Повторіть крок 3.3 для `preview`, потім:
+
+```powershell
+npm run build:apk
+```
+
+EAS дасть посилання на `.apk` — його можна завантажити на будь-який Android-телефон.
+Для Google Play — профіль `production` (`npx eas-cli build --platform android --profile production`, AAB).
+iOS-збірка потребує платного Apple Developer акаунта (`--platform ios`).
+
+## Перевірки
+
+```powershell
+npm run typecheck
+```
+
+```powershell
+npm run lint
+```
+
+```powershell
+npm test
+```
+
+E2E (Maestro, `.maestro/`): потрібні [Maestro CLI](https://maestro.mobile.dev), запущений емулятор або телефон
+з установленим `preview`-APK:
+
+```powershell
+npm run e2e
+```
+
+Сценарії: ручне додавання → «Використано», продукт у «Сповіщеннях», порожній стан рецептів, список покупок.
+
+## Що перевірити на телефоні
+
+1. Онбординг → «Почати» → порожній холодильник.
+2. Камера: дозвіл, рамка «Штрихкод знайдено», фото → «Розпізнано» (потрібен бекенд) або «Вручну» без інтернету.
+3. Продукт на полиці, перетягування між полицями (довгий тап), екран продукту, «Використано» / кошик.
+4. Сповіщення: дозвіл після першого продукту, нагадування о вибраній годині, тап → рецепти з цим продуктом.
+5. Рецепти: «Рятує: …», ♥, фільтри, «Інші варіанти», екран рецепта, «Приготував», «Додати відсутнє до списку покупок».
+6. Профіль: теми, мова, перемикачі, година нагадувань, список покупок.

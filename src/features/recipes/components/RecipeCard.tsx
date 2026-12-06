@@ -83,6 +83,7 @@ export function RecipeCard({
           label={t('recipes.save')}
           color={favorite ? HEART : colors.t}
           fill={favorite ? HEART : 'none'}
+          selected={favorite}
           onPress={onToggleFavorite}
           testID={`recipe-fav-${recipe.id}`}
         />

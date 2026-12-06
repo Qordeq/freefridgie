@@ -1,0 +1,5 @@
+# Maestro E2E (SPEC §14, етап 9). Запуск: npm run e2e (потрібен емулятор/телефон зі встановленим APK).
+flows:
+  - "*.yaml"
+excludeTags:
+  - util

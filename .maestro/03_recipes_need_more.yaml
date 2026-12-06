@@ -1,0 +1,9 @@
+# Менше 2 продуктів → порожній стан рецептів, без запиту до ШІ.
+appId: com.freefridgie.app
+name: Recipes empty state
+---
+- runFlow: _start.yaml
+- tapOn: Рецепти
+- assertVisible:
+    id: recipes-need-more
+- assertVisible: Додайте ще продукти, щоб отримати рецепти
