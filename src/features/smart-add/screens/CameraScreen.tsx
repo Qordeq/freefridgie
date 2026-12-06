@@ -15,7 +15,8 @@ import { Viewfinder } from '../components/Viewfinder';
 import { captureModeOf, useAddFlow, type ProductDraft } from '../model/addFlow';
 import { analyzePhoto } from '../services/analyzePhoto';
 import { capturePhoto } from '../services/capturePhoto';
-import { getProductRecognizer, type RecognizerFailure } from '../services/productRecognizer';
+import type { RecognizerFailure } from '../services/productRecognizer';
+import { getProductRecognizer } from '../services/recognizerRegistry';
 
 const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'upc_e', 'qr'] as const;
 

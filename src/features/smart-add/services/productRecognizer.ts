@@ -35,17 +35,3 @@ export class RecognizerError extends Error {
     this.name = 'RecognizerError';
   }
 }
-
-/** Заглушка до підключення Supabase (етап 6): завжди «недоступно» → гілка «Повторити / Вручну». */
-const unavailableRecognizer: ProductRecognizer = {
-  scan: () => Promise.reject(new RecognizerError('unavailable')),
-};
-
-let current: ProductRecognizer = unavailableRecognizer;
-
-export const getProductRecognizer = (): ProductRecognizer => current;
-
-/** Підміна реалізації (SupabaseProductRecognizer на етапі 6, фейк у тестах). */
-export function setProductRecognizer(r: ProductRecognizer | null) {
-  current = r ?? unavailableRecognizer;
-}

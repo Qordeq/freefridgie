@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NotificationsHost } from '@/features/notifications';
 import { useSettingsStore } from '@/features/settings';
 import { useDatabase } from '@/services/db';
+import { useSupabaseSession } from '@/services/supabase/client';
 import { i18n, initI18n } from '@/shared/i18n';
 import { space, ThemeProvider } from '@/shared/theme';
 import { AppBackground, ErrorState, ToastHost } from '@/shared/ui';
@@ -31,6 +32,8 @@ export default function RootLayout() {
   });
   // Міграції SQLite до першого екрана: інвентар читається лише з готової схеми.
   const database = useDatabase();
+  // Анонімний вхід Supabase у фоні (потрібен лише для розпізнавання й рецептів).
+  useSupabaseSession();
   const themeName = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
 
