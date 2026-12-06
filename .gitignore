@@ -49,3 +49,7 @@ yarn-error.*
 
 # локальні налаштування агента
 .claude/
+
+# Готові APK (викладаються в GitHub Releases, не в код)
+release/
+*.apk
