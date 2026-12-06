@@ -1,4 +1,4 @@
-import { isValidEan13, isValidEan8, normalizeBarcode } from '../barcode';
+import { expandUpcE, isValidEan13, isValidEan8, normalizeBarcode, normalizeScannedBarcode } from '../barcode';
 import { isoDateInDays, parseIsoDate, toIsoDate } from '../dates';
 import { validateExpiry } from '../validateExpiry';
 
@@ -60,5 +60,19 @@ describe('dates', () => {
     expect(toIsoDate(TODAY)).toBe('2026-12-06');
     expect(parseIsoDate('2026-12-06')?.getDate()).toBe(6);
     expect(isoDateInDays(26, TODAY)).toBe('2027-01-01');
+  });
+});
+
+describe('штрихкод зі сканера', () => {
+  it('UPC-E розгортається в UPC-A і нормалізується до EAN-13', () => {
+    expect(expandUpcE('04252614')).toBe('042100005264');
+    expect(normalizeScannedBarcode('upc_e', '04252614')).toBe('0042100005264');
+  });
+
+  it('EAN-13 / UPC-A проходять, QR і невірна контрольна цифра — ні', () => {
+    expect(normalizeScannedBarcode('ean13', '4820063500912')).toBe('4820063500912');
+    expect(normalizeScannedBarcode('upc_a', '036000291452')).toBe('0036000291452');
+    expect(normalizeScannedBarcode('qr', '4820063500912')).toBeNull();
+    expect(normalizeScannedBarcode('ean13', '4820063500913')).toBeNull();
   });
 });

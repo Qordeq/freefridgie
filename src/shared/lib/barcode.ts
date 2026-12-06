@@ -31,3 +31,32 @@ export function normalizeBarcode(raw: string | null | undefined): string | null 
   if (isValidEan8(code)) return code;
   return null;
 }
+
+/** UPC-E (8 цифр: система, 6 цифр, контрольна) → UPC-A (12 цифр) за стандартним правилом розгортання. */
+export function expandUpcE(code: string): string | null {
+  if (!/^[01]\d{7}$/.test(code)) return null;
+  const [n, d1, d2, d3, d4, d5, d6, c] = code.split('') as [string, ...string[]];
+  const body =
+    d6 === '0' || d6 === '1' || d6 === '2'
+      ? `${d1}${d2}${d6}0000${d3}${d4}${d5}`
+      : d6 === '3'
+        ? `${d1}${d2}${d3}00000${d4}${d5}`
+        : d6 === '4'
+          ? `${d1}${d2}${d3}${d4}00000${d5}`
+          : `${d1}${d2}${d3}${d4}${d5}0000${d6}`;
+  return `${n}${body}${c}`;
+}
+
+/**
+ * Штрихкод зі сканера камери → EAN-13/EAN-8 або null (QR, сміття, невірна контрольна цифра).
+ * type — тип від expo-camera (ean13, ean8, upc_a, upc_e, qr …).
+ */
+export function normalizeScannedBarcode(type: string, data: string): string | null {
+  const code = data.replace(/[\s-]/g, '');
+  if (type === 'upc_e' || type === 'upce') {
+    const upcA = expandUpcE(code);
+    return upcA ? normalizeBarcode(upcA) : null;
+  }
+  if (type === 'qr') return null;
+  return normalizeBarcode(code);
+}

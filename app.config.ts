@@ -40,6 +40,16 @@ const config: ExpoConfig = {
       },
     ],
     'expo-localization',
+    // Камера лише для фото упаковки й штрихкоду: без мікрофона.
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Камера потрібна, щоб додавати продукти одним фото.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: true,
+      },
+    ],
     // Лише локальні нагадування (SPEC §9): без push-entitlement на iOS.
     ['expo-notifications', { color: '#7FD0FF', enableRemoteNotifications: false }],
     [

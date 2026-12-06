@@ -54,7 +54,21 @@
     "name": "Name",
     "date": "Date",
     "barcode": "Barcode",
-    "shoot": "Take photo"
+    "shoot": "Take photo",
+    "dateTitle": "Take a photo of the date",
+    "barcodeFound": "Barcode found",
+    "dateNeeded": "Name found. Now take a photo of the date",
+    "permissionTitle": "The camera lets you add products with one photo",
+    "permissionText": "Allow camera access in phone settings or add the product manually.",
+    "allow": "Allow camera",
+    "openSettings": "Open settings",
+    "unavailable": "The camera is not available on this device",
+    "offline": "No connection",
+    "failed": "Could not recognise it, try again or enter manually",
+    "failedLimit": "Today’s recognition limit is used up — enter manually",
+    "failedUnavailable": "Photo recognition is not connected yet — enter manually",
+    "retry": "Retry",
+    "manual": "Manual"
   },
   "review": {
     "back": "Back",
@@ -67,7 +81,15 @@
     "bestBefore": "Best before",
     "shelf": "Shelf",
     "checkPackage": "Check the date on the package before saving.",
-    "save": "Save"
+    "save": "Save",
+    "noName": "Could not identify the product — enter a name",
+    "onPackage": "On the package: {{text}}",
+    "sources": {
+      "photo": "from package",
+      "openfoodfacts": "Open Food Facts",
+      "web": "from the web",
+      "local": "from history"
+    }
   },
   "product": {
     "back": "Back",

@@ -1,6 +1,6 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { format, parse, isValid } from 'date-fns';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
@@ -23,16 +23,36 @@ export function DateValue({
   value,
   onChange,
   label,
+  autoOpen,
   testID,
 }: {
   value: string | null;
   onChange: (iso: string) => void;
   label: string;
+  /** Відкрити вибір дати одразу (дату не розпізнано — SPEC §7.3 «барабан»). */
+  autoOpen?: boolean;
   testID?: string;
 }) {
   const { t } = useTranslation();
   const { colors, isLight } = useTheme();
-  const [iosOpen, setIosOpen] = useState(false);
+  const [iosOpen, setIosOpen] = useState(Platform.OS === 'ios' && autoOpen === true);
+  const latest = useRef(onChange);
+  useEffect(() => {
+    latest.current = onChange;
+  });
+  // Android: системний діалог відкривається імперативно — після монтування.
+  useEffect(() => {
+    if (!autoOpen || Platform.OS !== 'android') return;
+    DateTimePickerAndroid.open({
+      value: new Date(),
+      mode: 'date',
+      onChange: (e, d) => {
+        if (e.type === 'set' && d) latest.current(toIsoDate(d));
+      },
+    });
+    // Лише при монтуванні.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [draft, setDraft] = useState<Date>(() => parseIsoDate(value) ?? new Date());
   const shown = formatShowDate(value);
 

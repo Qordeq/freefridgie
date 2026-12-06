@@ -2,21 +2,32 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import {
+  CATEGORIES,
   getProductRepository,
   ProductValidationError,
+  type Category,
   type ProductValidationIssue,
 } from '@/entities/product';
 import { useInventoryUi } from '@/features/inventory';
 import { afterProductAdded } from '@/features/notifications';
-import { normalizeBarcode } from '@/shared/lib';
+import { normalizeBarcode, parseIsoDate } from '@/shared/lib';
 import { toast } from '@/shared/ui';
 
 import { ProductForm, type ProductFormValues } from '../components/ProductForm';
 
-/** Ручне додавання (SPEC §6 add/manual): без інтернету, працює завжди. */
+/**
+ * Ручне додавання (SPEC §6 add/manual): без інтернету, працює завжди.
+ * З камери (offline / «Вручну») приходить чернетка: barcode, name, category, expiresOn.
+ */
 export function ManualAddScreen() {
   const { t } = useTranslation();
-  const { barcode } = useLocalSearchParams<{ barcode?: string }>();
+  const params = useLocalSearchParams<{
+    barcode?: string;
+    name?: string;
+    category?: string;
+    expiresOn?: string;
+  }>();
+  const { barcode } = params;
   const showAdded = useInventoryUi((s) => s.showAdded);
   const code = normalizeBarcode(barcode);
   // Якщо штрихкод уже є в історії — підставити назву й категорію (SPEC §7.3).
@@ -48,7 +59,11 @@ export function ManualAddScreen() {
       testID="manual-screen"
       title={t('manual.title')}
       titleIcon="plus"
-      initial={known ? { name: known.name, category: known.category } : {}}
+      initial={{
+        name: params.name ?? known?.name,
+        category: asCategory(params.category) ?? known?.category,
+        expiresOn: parseIsoDate(params.expiresOn) ? params.expiresOn : undefined,
+      }}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
       onSubmit={submit}
     />
@@ -59,3 +74,5 @@ function failed(issue: ProductValidationIssue, message: string): ProductValidati
   toast(message, { icon: 'alert', tone: 'er' });
   return issue;
 }
+
+const asCategory = (v: string | undefined): Category | undefined => CATEGORIES.find((c) => c === v);

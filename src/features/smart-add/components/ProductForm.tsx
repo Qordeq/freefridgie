@@ -37,6 +37,7 @@ import {
   Stepper,
   Tile,
   type IconName,
+  type Tone,
 } from '@/shared/ui';
 
 import { DateValue } from './DateField';
@@ -62,6 +63,11 @@ export function ProductForm({
   titleIcon,
   initial,
   lockedChoice,
+  nameBadge,
+  nameHint,
+  dateNote,
+  dateWarn,
+  autoOpenDate,
   onBack,
   onSubmit,
   testID,
@@ -69,6 +75,16 @@ export function ProductForm({
   title: string;
   titleIcon: IconName;
   initial: Partial<ProductFormValues>;
+  /** Позначка джерела назви (рішення 14: «з упаковки», «Open Food Facts», …). */
+  nameBadge?: { tone: Tone; icon: IconName; label: string };
+  /** Підказка під назвою (напр. «Не вдалося визначити продукт — введіть назву»); фокус на полі. */
+  nameHint?: string;
+  /** Текст дати з упаковки («На пакуванні: ВЖ 25.12.26»). */
+  dateNote?: string;
+  /** Підсвітити дату й показати «Перевірте дату» (низька впевненість ШІ). */
+  dateWarn?: boolean;
+  /** Відкрити вибір дати одразу (дату не знайдено). */
+  autoOpenDate?: boolean;
   /** Не підбирати категорію/полицю автоматично (редагування наявного продукту). */
   lockedChoice?: boolean;
   onBack: () => void;
@@ -84,8 +100,15 @@ export function ProductForm({
   const [category, setCategory] = useState<Category>(initial.category ?? 'other');
   const [expiresOn, setExpiresOn] = useState<string | null>(initial.expiresOn ?? null);
   const [quantity, setQuantity] = useState(initial.quantity ?? 1);
-  const [zone, setZoneState] = useState<Zone>(initial.zone ?? 'fridge');
-  const [shelf, setShelf] = useState<Shelf>(initial.shelf ?? 'mid');
+  // Зона й полиця за замовчуванням — з початкової назви/категорії (напр. чернетка з камери).
+  const [zone, setZoneState] = useState<Zone>(
+    () => initial.zone ?? defaultZone(productProfile(initial.name ?? '', initial.category ?? 'other')),
+  );
+  const [shelf, setShelf] = useState<Shelf>(() => {
+    if (initial.shelf) return initial.shelf;
+    const profile = productProfile(initial.name ?? '', initial.category ?? 'other');
+    return bestShelf(profile, initial.zone ?? defaultZone(profile));
+  });
   // Що людина обрала сама — автоматика (категорія/зона/полиця з назви) цього не чіпає.
   const [touched, setTouched] = useState({
     category: lockedChoice ?? false,
@@ -144,7 +167,10 @@ export function ProductForm({
     if (issue) setErrors({ [issue]: true });
   };
 
+  const [dateEdited, setDateEdited] = useState(false);
   const check = validateExpiry(expiresOn, today);
+  // Попередження ШІ знімається, щойно людина сама обрала дату.
+  const warnDate = check === 'suspicious' || (dateWarn === true && !dateEdited && expiresOn !== null);
   const days = daysLeft(expiresOn, today);
   const fresh = days === null ? null : freshnessView(days);
   const dateLabel =
@@ -174,7 +200,7 @@ export function ProductForm({
           </HeaderRow>
 
           {/* Назва */}
-          <FieldRow style={errors.name ? errBorder : null}>
+          <FieldRow style={errors.name ? errBorder : nameHint && !name ? warnBorder : null}>
             <Tile icon="tag" />
             <View style={styles.flex}>
               <AppText variant="muted">{t('camera.name')}</AppText>
@@ -187,10 +213,19 @@ export function ProductForm({
                 accessibilityLabel={t('camera.name')}
                 autoCapitalize="sentences"
                 returnKeyType="done"
+                autoFocus={nameHint !== undefined && !name}
                 style={[styles.input, { color: colors.t }]}
               />
             </View>
+            {nameBadge && name === initial.name ? (
+              <Pill tone={nameBadge.tone} icon={nameBadge.icon} label={nameBadge.label} />
+            ) : null}
           </FieldRow>
+          {nameHint && !name ? (
+            <AppText variant="muted" color={colors.wa} style={styles.center} testID="form-name-hint">
+              {nameHint}
+            </AppText>
+          ) : null}
           {suggestions.length > 0 ? (
             <View style={styles.chips}>
               {suggestions.map((s) => (
@@ -249,7 +284,7 @@ export function ProductForm({
           </FieldRow>
 
           {/* Дата */}
-          <FieldRow style={errors.expiresOn ? errBorder : check === 'suspicious' ? warnBorder : null}>
+          <FieldRow style={errors.expiresOn ? errBorder : warnDate ? warnBorder : null}>
             <Tile icon="cal" />
             <View style={styles.flex}>
               <AppText variant="muted">{t('review.bestBefore')}</AppText>
@@ -257,13 +292,20 @@ export function ProductForm({
                 value={expiresOn}
                 label={t('review.bestBefore')}
                 testID="form-date"
+                autoOpen={autoOpenDate}
                 onChange={(iso) => {
                   setExpiresOn(iso);
+                  setDateEdited(true);
                   setErrors((e) => ({ ...e, expiresOn: false }));
                 }}
               />
+              {dateNote ? (
+                <AppText variant="muted" numberOfLines={2} testID="form-date-note">
+                  {dateNote}
+                </AppText>
+              ) : null}
             </View>
-            {check === 'suspicious' ? (
+            {warnDate ? (
               <Pill tone="py" icon="alert" label={t('manual.checkDate')} />
             ) : fresh ? (
               <Pill tone={fresh.tone} icon="clock" label={dateLabel} />
