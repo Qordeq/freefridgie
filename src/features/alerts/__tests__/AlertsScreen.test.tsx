@@ -62,14 +62,13 @@ const renderScreen = () =>
   );
 
 describe('AlertsScreen', () => {
-  it('показує прострочені й ≤3 днів, найтерміновіші першими; без свіжих і чужих', async () => {
+  it('показує прострочені й ≤3 днів, найтерміновіші першими; без свіжих', async () => {
     mockProducts = [
       product('a', 'Сир', 2),
       product('b', 'Молоко', 1),
       product('c', 'Кефір', -1),
       product('d', 'Йогурт', 0),
       product('e', 'Масло', 10),
-      product('f', 'Торт', null, { isForeign: true, owner: 1 }),
     ];
     await renderScreen();
     const titles = screen

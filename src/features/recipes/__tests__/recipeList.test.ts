@@ -83,13 +83,12 @@ describe('рецепт «рятує»', () => {
 describe('вхід генерації й ключ кешу (SPEC §10.5)', () => {
   const today = new Date();
 
-  it('лише свої активні непрострочені продукти, спершу ті, що псуються раніше', () => {
+  it('лише активні непрострочені продукти, спершу ті, що псуються раніше', () => {
     const out = recipeProductsOf(
       [
         product('milk', 'Молоко', 5),
         product('cheese', 'Сир', 0),
         product('old', 'Кефір', -1),
-        product('foreign', 'Чуже', 1, { isForeign: true, owner: 1 }),
         product('nodate', 'Без дати', null),
       ],
       today,

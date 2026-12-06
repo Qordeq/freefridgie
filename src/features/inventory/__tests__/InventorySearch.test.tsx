@@ -9,21 +9,21 @@ import type { ShelfItem } from '../components/ShelfSection';
 
 initI18n('uk');
 
-function item(id: string, name: string, category: Product['category'], isForeign = false): ShelfItem {
+function item(id: string, name: string, category: Product['category']): ShelfItem {
   const product: Product = {
     id,
     name,
     category,
     barcode: null,
-    expiresOn: isForeign ? null : '2026-12-09',
+    expiresOn: '2026-12-09',
     expiryKind: 'manual',
     quantity: 1,
     status: 'active',
     source: 'manual',
     zone: 'fridge',
     shelf: 'mid',
-    isForeign,
-    owner: isForeign ? 1 : null,
+    isForeign: false,
+    owner: null,
     addedAt: '2026-12-06T09:00:00Z',
     closedAt: null,
     fridgeId: null,
@@ -44,12 +44,7 @@ function item(id: string, name: string, category: Product['category'], isForeign
   return { product, view };
 }
 
-const items = [
-  item('a', 'Молоко', 'dairy'),
-  item('b', 'Яблука', 'fruits'),
-  item('c', 'Сир', 'dairy'),
-  item('d', 'Чужий торт', 'other', true),
-];
+const items = [item('a', 'Молоко', 'dairy'), item('b', 'Яблука', 'fruits'), item('c', 'Сир', 'dairy')];
 
 async function setup(onOpen = jest.fn()) {
   await render(
@@ -65,7 +60,6 @@ describe('InventorySearch', () => {
     await setup();
     expect(screen.getByText('Молоко')).toBeOnTheScreen();
     expect(screen.getByText('Яблука')).toBeOnTheScreen();
-    expect(screen.queryByText('Чужий торт')).toBeNull();
     expect(screen.getByText('Усі')).toBeOnTheScreen();
     expect(screen.getByText('Молочне')).toBeOnTheScreen();
     expect(screen.queryByText('М’ясо й риба')).toBeNull();

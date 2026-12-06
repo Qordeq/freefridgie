@@ -20,9 +20,6 @@ export type ProductSource = (typeof PRODUCT_SOURCES)[number];
 /** Рядок таблиці products. */
 export type Product = typeof products.$inferSelect;
 
-/** Індекс власника чужого продукту: Сусід, Сусідка, Колега, Гість. */
-export type Owner = 0 | 1 | 2 | 3;
-
 /** Дані для створення продукту (id, статус і час додавання проставляє репозиторій). */
 export type NewProduct = {
   name: string;
@@ -34,16 +31,11 @@ export type NewProduct = {
   source?: ProductSource | null;
   zone?: Zone;
   shelf?: Shelf;
-  isForeign?: boolean;
-  owner?: Owner | null;
 };
 
 /** Поля, які можна змінити на екрані продукту / «Розпізнано». */
 export type ProductPatch = Partial<
-  Pick<
-    Product,
-    'name' | 'category' | 'barcode' | 'expiresOn' | 'expiryKind' | 'quantity' | 'zone' | 'shelf' | 'owner'
-  >
+  Pick<Product, 'name' | 'category' | 'barcode' | 'expiresOn' | 'expiryKind' | 'quantity' | 'zone' | 'shelf'>
 >;
 
 /**

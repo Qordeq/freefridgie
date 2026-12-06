@@ -31,7 +31,7 @@ export type FridgeScope = string | null | 'all';
 /** Кожна локальна зміна: позначити для відправки на сервер і збільшити лічильник версії. */
 const touched = () => ({ dirty: true, rev: sql`${products.rev} + 1` });
 
-export type ProductValidationIssue = 'name' | 'expiresOn' | 'quantity' | 'owner' | 'barcode' | 'shelf';
+export type ProductValidationIssue = 'name' | 'expiresOn' | 'quantity' | 'barcode' | 'shelf';
 
 export class ProductValidationError extends Error {
   constructor(readonly issue: ProductValidationIssue) {
@@ -40,10 +40,7 @@ export class ProductValidationError extends Error {
   }
 }
 
-type Draft = Pick<
-  Product,
-  'name' | 'expiresOn' | 'quantity' | 'isForeign' | 'owner' | 'barcode' | 'zone' | 'shelf'
->;
+type Draft = Pick<Product, 'name' | 'expiresOn' | 'quantity' | 'barcode' | 'zone' | 'shelf'>;
 
 /** Інваріанти продукту — ті самі, що й CHECK-обмеження в SQLite, але з людськими помилками. */
 function validate(p: Draft): Draft {
@@ -52,12 +49,7 @@ function validate(p: Draft): Draft {
   if (!Number.isInteger(p.quantity) || p.quantity < QUANTITY_MIN || p.quantity > QUANTITY_MAX) {
     throw new ProductValidationError('quantity');
   }
-  if (p.expiresOn !== null && !parseIsoDate(p.expiresOn)) throw new ProductValidationError('expiresOn');
-  // Дата необов'язкова лише для чужих продуктів (їхній термін не відстежується).
-  if (!p.isForeign && p.expiresOn === null) throw new ProductValidationError('expiresOn');
-  if (p.isForeign ? p.owner === null || p.owner < 0 || p.owner > 3 : p.owner !== null) {
-    throw new ProductValidationError('owner');
-  }
+  if (!parseIsoDate(p.expiresOn)) throw new ProductValidationError('expiresOn');
   let barcode = p.barcode;
   if (barcode !== null) {
     barcode = normalizeBarcode(barcode);
@@ -75,6 +67,8 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
   const currentFridge = () => deps.fridgeId?.() ?? null;
   const changed = () => deps.onChange?.();
   const alive = eq(products.deleted, false);
+  // «Чужі» продукти зі старих версій (функцію прибрано — є спільні холодильники) не показуємо.
+  const own = eq(products.isForeign, false);
   const byId = (id: string) => and(eq(products.id, id), alive);
   const inScope = (scope: FridgeScope): SQL | undefined =>
     scope === 'all' ? undefined : scope === null ? isNull(products.fridgeId) : eq(products.fridgeId, scope);
@@ -82,13 +76,13 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
   /** Один продукт (для useLiveQuery на екрані продукту). */
   const byIdQuery = (id: string) => db.select().from(products).where(byId(id)).limit(1);
 
-  /** Активні продукти холодильника: спершу ті, що псуються раніше; без дати (чужі) — у кінці. */
+  /** Активні продукти холодильника: спершу ті, що псуються раніше. */
   const activeQuery = (scope: FridgeScope = currentFridge()) =>
     db
       .select()
       .from(products)
-      .where(and(eq(products.status, 'active'), alive, inScope(scope)))
-      .orderBy(sql`${products.expiresOn} IS NULL`, asc(products.expiresOn), asc(products.addedAt));
+      .where(and(eq(products.status, 'active'), alive, own, inScope(scope)))
+      .orderBy(asc(products.expiresOn), asc(products.addedAt));
 
   const getById = (id: string): Product | null => db.select().from(products).where(byId(id)).get() ?? null;
 
@@ -113,14 +107,11 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     getById,
 
     add(input: NewProduct): Product {
-      const isForeign = input.isForeign ?? false;
       const shelf: Shelf = input.shelf ?? (input.zone === 'freezer' ? 'ftop' : 'mid');
       const draft = validate({
         name: input.name,
         expiresOn: input.expiresOn,
         quantity: input.quantity ?? 1,
-        isForeign,
-        owner: isForeign ? (input.owner ?? 0) : null,
         barcode: input.barcode ?? null,
         zone: input.zone ?? zoneOfShelf(shelf),
         shelf,
@@ -152,10 +143,8 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
       const shelf = patch.shelf ?? current.shelf;
       const draft = validate({
         name: patch.name ?? current.name,
-        expiresOn: patch.expiresOn !== undefined ? patch.expiresOn : current.expiresOn,
+        expiresOn: patch.expiresOn ?? current.expiresOn ?? '',
         quantity: patch.quantity ?? current.quantity,
-        isForeign: current.isForeign,
-        owner: patch.owner !== undefined ? patch.owner : current.owner,
         barcode: patch.barcode !== undefined ? patch.barcode : current.barcode,
         // Переміщення на полицю іншої зони змінює й зону.
         zone: patch.shelf ? zoneOfShelf(shelf) : (patch.zone ?? current.zone),
@@ -214,7 +203,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
       const rows = db
         .select({ name: products.name, category: products.category, barcode: products.barcode })
         .from(products)
-        .where(and(eq(products.isForeign, false), alive))
+        .where(and(own, alive))
         .orderBy(desc(products.addedAt))
         .limit(500)
         .all();

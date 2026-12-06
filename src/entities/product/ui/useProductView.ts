@@ -4,15 +4,15 @@ import type { IconName } from '@/shared/ui';
 
 import { productProfile, type ProductProfile } from '../model/catalog';
 import { daysLeft, freshnessView, type FreshnessLabel, type FreshnessView } from '../model/freshness';
-import type { Owner, Product } from '../model/types';
+import type { Product } from '../model/types';
 
 export type ProductView = {
-  /** Підпис на картці: власна назва або «Чужий продукт». */
+  /** Підпис на картці. */
   name: string;
   glyph: IconName;
   days: number | null;
   freshness: FreshnessView;
-  /** Текст пігулки: «2 дні» / «Сьогодні» / … або власник чужого продукту. */
+  /** Текст пігулки: «2 дні» / «Сьогодні» / … */
   label: string;
   profile: ProductProfile;
 };
@@ -31,17 +31,6 @@ export function useProductView() {
 
   return (p: Product, today: Date): ProductView => {
     const profile = productProfile(p.name, p.category);
-    if (p.isForeign) {
-      const view = freshnessView(null);
-      return {
-        name: t('foreign.title'),
-        glyph: 'user',
-        days: null,
-        freshness: view,
-        label: t(`foreign.owners.${(p.owner ?? 0) as Owner}`),
-        profile,
-      };
-    }
     const days = daysLeft(p.expiresOn, today);
     const view = freshnessView(days);
     return {

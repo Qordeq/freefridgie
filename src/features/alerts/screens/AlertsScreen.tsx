@@ -35,7 +35,6 @@ export function AlertsScreen() {
   const { products, loaded } = useActiveProducts();
 
   const alerts = products
-    .filter((p) => !p.isForeign)
     .map((p) => ({ product: p, view: toView(p, today) }))
     .filter(({ view }) => needsAttention(view.days))
     .sort((a, b) => (a.view.days ?? 0) - (b.view.days ?? 0));

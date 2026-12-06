@@ -4,15 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
-import {
-  getProductRepository,
-  useActiveProducts,
-  useProductView,
-  zoneOfShelf,
-  type Owner,
-  type Shelf,
-  type Zone,
-} from '@/entities/product';
+import { useActiveProducts, useProductView, type Zone } from '@/entities/product';
 import { fitShelf, useFridgeLayout, useShelves } from '@/entities/fridge';
 import { FridgeSwitcher } from '@/features/fridges';
 import { useToday } from '@/shared/lib';
@@ -28,11 +20,9 @@ import {
   Screen,
   ScreenTitle,
   Segmented,
-  toast,
 } from '@/shared/ui';
 
 import { AdvicePanel } from '../components/AdvicePanel';
-import { ForeignSheet } from '../components/ForeignSheet';
 import { InventorySearch } from '../components/InventorySearch';
 import { DragOverlay, ShelfSection, type ShelfItem } from '../components/ShelfSection';
 import { StatTile } from '../components/StatTile';
@@ -44,7 +34,7 @@ const NEW_HIGHLIGHT_MS = 3500;
 
 /**
  * Головна «Продукти» (дизайн: isFridge): статистика, перемикач Холодильник/Морозилка,
- * полиці з картками (перетягування між полицями), «Чужий» продукт, порада про краще місце.
+ * полиці з картками (перетягування між полицями), порада про краще місце.
  * Доповнення: пошук (кнопка в шапці), порожній стан.
  */
 export function InventoryScreen() {
@@ -53,20 +43,18 @@ export function InventoryScreen() {
   const today = useToday();
   const { products, loaded } = useActiveProducts();
   const toView = useProductView();
-  const { zone, setZone, newId, clearNew, showAdded } = useInventoryUi();
+  const { zone, setZone, newId, clearNew } = useInventoryUi();
   const layout = useFridgeLayout();
   const zoneShelves = useShelves();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [foreignShelf, setForeignShelf] = useState<Shelf | null>(null);
   const mover = useMoveProduct();
 
   const all: ShelfItem[] = products.map((p) => ({ product: p, view: toView(p, today) }));
-  const mine = all.filter((i) => !i.product.isForeign);
   const counts = {
     total: all.length,
-    expired: mine.filter((i) => i.view.days !== null && i.view.days < 0).length,
-    soon: mine.filter((i) => i.view.days !== null && i.view.days >= 0 && i.view.days <= 3).length,
-    fresh: mine.filter((i) => i.view.days !== null && i.view.days > 3).length,
+    expired: all.filter((i) => i.view.days !== null && i.view.days < 0).length,
+    soon: all.filter((i) => i.view.days !== null && i.view.days >= 0 && i.view.days <= 3).length,
+    fresh: all.filter((i) => i.view.days !== null && i.view.days > 3).length,
     fridge: all.filter((i) => i.product.zone === 'fridge').length,
     freezer: all.filter((i) => i.product.zone === 'freezer').length,
   };
@@ -84,21 +72,6 @@ export function InventoryScreen() {
   }, [newId, clearNew]);
 
   const open = (id: string) => router.push({ pathname: '/product/[id]', params: { id } });
-
-  const addForeign = (owner: Owner) => {
-    if (!foreignShelf) return;
-    const p = getProductRepository().add({
-      name: t('foreign.title'),
-      expiresOn: null,
-      isForeign: true,
-      owner,
-      shelf: foreignShelf,
-      zone: zoneOfShelf(foreignShelf),
-    });
-    setForeignShelf(null);
-    showAdded(p.id, p.zone);
-    toast(t('product.added', { name: t('foreign.title') }));
-  };
 
   // Полиці з розкладки відкритого холодильника; продукти з прибраних полиць — на найближчій.
   const shelves = zoneShelves[zone];
@@ -188,7 +161,6 @@ export function InventoryScreen() {
                       drag={drag}
                       sectionRef={registerSection(shelf)}
                       onOpen={open}
-                      onAddForeign={setForeignShelf}
                     />
                   ))}
                 </ScrollView>
@@ -199,11 +171,6 @@ export function InventoryScreen() {
         </>
       )}
 
-      <ForeignSheet
-        visible={foreignShelf !== null}
-        onClose={() => setForeignShelf(null)}
-        onAdd={addForeign}
-      />
       {mover.advice ? (
         <AdvicePanel advice={mover.advice} onAccept={mover.accept} onDismiss={mover.dismiss} />
       ) : null}

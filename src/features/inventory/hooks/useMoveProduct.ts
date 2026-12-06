@@ -28,7 +28,7 @@ export function useMoveProduct() {
     if (p.shelf === shelf) return;
     getProductRepository().move(p.id, shelf);
     const profile = productProfile(p.name, p.category);
-    if (isGoodShelf(profile, shelf, p.isForeign)) {
+    if (isGoodShelf(profile, shelf)) {
       setAdvice(null);
       toast(t('product.goodSpot', { shelf: t(`shelves.${shelf}`) }));
       return;

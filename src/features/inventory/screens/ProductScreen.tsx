@@ -77,13 +77,11 @@ function ProductDetail({ product }: { product: Product }) {
   // frac у прототипі: без дати — 0.5, інакше days/14 у межах [0.06, 1]
   const fraction = view.days === null ? 0.5 : Math.max(0.06, Math.min(1, view.days / 14));
 
-  const tipTexts = product.isForeign
-    ? [shelfName, t('foreign.notTracked'), t('foreign.notYours')]
-    : [
-        t(`tips.${view.profile.tipsKey}.where`),
-        t(`tips.${view.profile.tipsKey}.howLong`),
-        t(`tips.${view.profile.tipsKey}.keepFresh`),
-      ];
+  const tipTexts = [
+    t(`tips.${view.profile.tipsKey}.where`),
+    t(`tips.${view.profile.tipsKey}.howLong`),
+    t(`tips.${view.profile.tipsKey}.keepFresh`),
+  ];
   const typed = useTyping(tipTexts);
 
   const repo = getProductRepository();
@@ -127,11 +125,7 @@ function ProductDetail({ product }: { product: Product }) {
         iconSize={size.heroIcon}
         glow={12}
       />
-      <PressableScale
-        onPress={product.isForeign ? undefined : edit}
-        disabled={product.isForeign}
-        accessibilityLabel={product.isForeign ? view.name : `${view.name}. ${t('product.edit')}`}
-        scaleTo={0.97}>
+      <PressableScale onPress={edit} accessibilityLabel={`${view.name}. ${t('product.edit')}`} scaleTo={0.97}>
         <AppText variant="h1" style={styles.center} accessibilityRole="header">
           {view.name}
         </AppText>

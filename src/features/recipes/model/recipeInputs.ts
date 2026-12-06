@@ -6,12 +6,12 @@ import { fnv1a } from '@/shared/lib';
 export const MIN_PRODUCTS = 2;
 
 /**
- * Що бачить генерація: свої активні непрострочені продукти (чужі не йдуть у рецепти — рішення 3),
+ * Що бачить генерація: активні непрострочені продукти,
  * спершу ті, що псуються раніше.
  */
 export function recipeProductsOf(products: readonly Product[], today: Date): RecipeProduct[] {
   return products
-    .filter((p) => p.status === 'active' && !p.isForeign)
+    .filter((p) => p.status === 'active')
     .map((p) => ({ id: p.id, name: p.name, daysLeft: daysLeft(p.expiresOn, today) }))
     .filter((p): p is RecipeProduct => p.daysLeft !== null && p.daysLeft >= 0)
     .sort((a, b) => a.daysLeft - b.daysLeft || a.name.localeCompare(b.name, 'uk'));

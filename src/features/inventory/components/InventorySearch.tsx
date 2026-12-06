@@ -18,14 +18,13 @@ export function InventorySearch({ items, onOpen }: { items: ShelfItem[]; onOpen:
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
-  const mine = items.filter((i) => !i.product.isForeign);
-  const present = new Set(mine.map((i) => i.product.category));
+  const present = new Set(items.map((i) => i.product.category));
   const options: { value: Filter; label: string }[] = [
     { value: 'all', label: t('inventory.all') },
     ...CATEGORIES.filter((c) => present.has(c)).map((c) => ({ value: c, label: t(`categories.${c}`) })),
   ];
   const q = query.trim().toLocaleLowerCase('uk');
-  const found = mine.filter(
+  const found = items.filter(
     (i) =>
       (filter === 'all' || i.product.category === filter) &&
       (!q || i.product.name.toLocaleLowerCase('uk').includes(q)),

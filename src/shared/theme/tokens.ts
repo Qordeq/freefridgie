@@ -215,7 +215,6 @@ export const radius = {
   recipe: 20, // .rc
   chip: 12, // .ch
   themeButton: 16, // .th button
-  owner: 22, // .ow
   search: 24, // .srch
   filter: 20, // .fl button
   toggle: 16, // .tg
@@ -271,8 +270,6 @@ export const size = {
   badge: 28,
   /** відступ шита від країв (left/right/bottom 14) */
   sheetInset: 14,
-  /** .ow — кнопка власника */
-  owner: 44,
   /** .hero на екрані продукту */
   heroIcon: 48,
 } as const;

@@ -18,7 +18,7 @@ const PROMPT_DELAY_MS = 700;
  */
 export async function afterProductAdded(p: Product, now = new Date()): Promise<void> {
   const s = useSettingsStore.getState();
-  if (!s.notificationsEnabled || p.isForeign) return;
+  if (!s.notificationsEnabled) return;
   const permission = await getNotificationPermission();
   if (permission === 'undetermined' && !s.notificationsAsked) {
     setTimeout(() => usePermissionPrompt.getState().show(p.name), PROMPT_DELAY_MS);

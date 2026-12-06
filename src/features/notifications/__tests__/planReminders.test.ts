@@ -53,10 +53,9 @@ describe('planReminders', () => {
     ).toEqual([]);
   });
 
-  it('пропускає чужі, використані й викинуті продукти', () => {
+  it('пропускає використані й викинуті продукти', () => {
     const plan = planReminders(
       [
-        product('Чужий', null, { isForeign: true, owner: 1 }),
         product('З’їли', '2026-12-10', { status: 'consumed' }),
         product('Викинули', '2026-12-10', { status: 'discarded' }),
       ],

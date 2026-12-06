@@ -25,7 +25,7 @@ export function planReminders(
 ): Reminder[] {
   const groups = new Map<number, ReminderItem[]>();
   for (const p of products) {
-    if (p.status !== 'active' || p.isForeign) continue;
+    if (p.status !== 'active') continue;
     const expires = parseIsoDate(p.expiresOn);
     if (!expires) continue;
     for (const offset of new Set(settings.reminderOffsets)) {

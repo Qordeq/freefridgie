@@ -45,14 +45,24 @@ describe('productRepository', () => {
     expect(repo.getById('id-1')).toEqual(p);
   });
 
-  it('список активних — за терміном, чужі без дати в кінці', () => {
-    const { repo } = setup();
+  it('список активних — за терміном, без старих «чужих»', () => {
+    const { db, repo } = setup();
     repo.add({ name: 'Сир', expiresOn: '2026-12-11' });
-    repo.add({ name: 'Чужий йогурт', expiresOn: null, isForeign: true, owner: 2 });
+    // «Чужий» продукт зі старої версії застосунку — більше не показується.
+    db.insert(products)
+      .values({
+        id: 'legacy',
+        name: 'Чужий',
+        expiresOn: null,
+        isForeign: true,
+        owner: 1,
+        addedAt: '2026-12-01T00:00:00Z',
+      })
+      .run();
     repo.add({ name: 'Салат', expiresOn: '2026-12-05' });
     const eaten = repo.add({ name: 'Кефір', expiresOn: '2026-12-07' });
     repo.markConsumed(eaten.id);
-    expect(repo.listActive().map((p) => p.name)).toEqual(['Салат', 'Сир', 'Чужий йогурт']);
+    expect(repo.listActive().map((p) => p.name)).toEqual(['Салат', 'Сир']);
   });
 
   it('оновлює поля; переміщення в морозилку змінює зону', () => {
@@ -102,12 +112,22 @@ describe('productRepository', () => {
   });
 
   it('підказки назв з історії: спершу «починається з», без дублів і чужих', () => {
-    const { repo } = setup();
+    const { db, repo } = setup();
     repo.add({ name: 'Йогурт полуничний', expiresOn: '2026-12-09', category: 'dairy' });
     repo.add({ name: 'Молоко', expiresOn: '2026-12-09', category: 'dairy' });
     repo.add({ name: 'Козяче молоко', expiresOn: '2026-12-09', category: 'dairy' });
     repo.add({ name: 'молоко', expiresOn: '2026-12-10', category: 'dairy' });
-    repo.add({ name: 'Молоко сусіда', expiresOn: null, isForeign: true, owner: 1 });
+    // «Чужий» продукт зі старої версії застосунку — більше не показується.
+    db.insert(products)
+      .values({
+        id: 'legacy',
+        name: 'Молоко сусіда',
+        expiresOn: null,
+        isForeign: true,
+        owner: 1,
+        addedAt: '2026-12-01T00:00:00Z',
+      })
+      .run();
     expect(repo.suggestNames('мол').map((s) => s.name)).toEqual(['молоко', 'Козяче молоко']);
     expect(repo.suggestNames('мол')[0]).toEqual({ name: 'молоко', category: 'dairy', barcode: null });
     expect(repo.suggestNames('  ')).toEqual([]);

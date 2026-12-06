@@ -20,7 +20,6 @@
     "statFresh": "Fresh",
     "fridge": "Fridge",
     "freezer": "Freezer",
-    "notMine": "Not mine",
     "dragHint": "Drag items between shelves",
     "emptyTitle": "The fridge is empty",
     "emptyText": "Take a photo of your first product",
@@ -123,20 +122,6 @@
     "removedToast": "Deleted: {{name}}",
     "edit": "Edit",
     "notFound": "Item not found"
-  },
-  "foreign": {
-    "title": "Someone else’s item",
-    "description": "Mark the space taken by someone else’s item. It is not tracked and sends no alerts.",
-    "notTracked": "Expiry is not tracked",
-    "notYours": "Not yours: no reminders. Move it to free up space.",
-    "add": "Add",
-    "cancel": "Cancel",
-    "owners": {
-      "0": "Neighbour",
-      "1": "Flatmate",
-      "2": "Colleague",
-      "3": "Guest"
-    }
   },
   "recipes": {
     "title": "What to cook",

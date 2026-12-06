@@ -164,13 +164,9 @@ export function bestShelf(
   return available[0]!;
 }
 
-/** Чи гарне місце (moveItem у прототипі: чужі — завжди гарні). */
-export function isGoodShelf(
-  profile: Pick<ProductProfile, 'best'>,
-  shelf: Shelf,
-  isForeign: boolean,
-): boolean {
-  return isForeign || profile.best.includes(shelf) || profile.best.includes(familyOf(shelf));
+/** Чи гарне місце для продукту (moveItem у прототипі). */
+export function isGoodShelf(profile: Pick<ProductProfile, 'best'>, shelf: Shelf): boolean {
+  return profile.best.includes(shelf) || profile.best.includes(familyOf(shelf));
 }
 
 /** Зона, де продукт зазвичай зберігають (для ручного додавання). */

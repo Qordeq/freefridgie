@@ -13,14 +13,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { ProductCard, type Product, type ProductView, type Shelf } from '@/entities/product';
 import { fixed, fontSize, radius, size, space, useTheme } from '@/shared/theme';
-import { AppText, Icon, PressableScale } from '@/shared/ui';
+import { AppText, Icon } from '@/shared/ui';
 
 import type { ShelfDrag } from '../hooks/useShelfDrag';
 
 export type ShelfItem = { product: Product; view: ProductView };
 
 /**
- * Полиця: заголовок .shh (іконка, назва, кількість, «+ Чужий»), горизонтальний ряд .rw
+ * Полиця: заголовок .shh (іконка, назва, кількість), горизонтальний ряд .rw
  * з картками і «планка» .pl з тінню.
  */
 export function ShelfSection({
@@ -31,7 +31,6 @@ export function ShelfSection({
   drag,
   sectionRef,
   onOpen,
-  onAddForeign,
 }: {
   shelf: Shelf;
   freezer: boolean;
@@ -40,7 +39,6 @@ export function ShelfSection({
   drag: ShelfDrag;
   sectionRef: (v: ComponentRef<typeof View> | null) => void;
   onOpen: (id: string) => void;
-  onAddForeign: (shelf: Shelf) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -62,15 +60,6 @@ export function ShelfSection({
         <AppText weight="extrabold" size={fontSize.pill} color={colors.tm} style={styles.count}>
           {items.length}
         </AppText>
-        <PressableScale
-          onPress={() => onAddForeign(shelf)}
-          accessibilityLabel={`${t('inventory.notMine')}: ${name}`}
-          style={[styles.fgb, { borderColor: colors.pl }]}>
-          <Icon name="plus" size={size.iconSmall} color={colors.t} />
-          <AppText weight="bold" size={fontSize.pill}>
-            {t('inventory.notMine')}
-          </AppText>
-        </PressableScale>
       </View>
       <Animated.View style={[styles.rw, over]}>
         <ScrollView
@@ -178,19 +167,6 @@ const styles = StyleSheet.create({
   section: { flexShrink: 0 },
   shh: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { marginLeft: 'auto' },
-  // .ch.fgb
-  fgb: {
-    marginLeft: 8,
-    minHeight: 36,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: radius.chip,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
   rw: { marginTop: 6, marginHorizontal: -space.screenX, borderRadius: 16 },
   rwContent: { paddingTop: 6, paddingHorizontal: space.screenX, gap: space.shelfRowGap },
   // .pl — планка полиці з тінню

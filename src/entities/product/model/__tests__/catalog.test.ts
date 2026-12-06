@@ -45,14 +45,13 @@ describe('catalog', () => {
     expect(bestShelf(milk, 'fridge', ['top', 'mid2', 'low'])).toBe('mid2');
     expect(bestShelf(milk, 'fridge', ['top', 'low'])).not.toBe('mid');
     expect(bestShelf(milk, 'freezer', ['fmid'])).toBe('fmid');
-    expect(isGoodShelf(milk, 'mid2', false)).toBe(true);
+    expect(isGoodShelf(milk, 'mid2')).toBe(true);
   });
 
-  it('гарне місце: краща полиця або чужий продукт', () => {
+  it('гарне місце — одна з кращих полиць', () => {
     const milk = productProfile('Молоко', 'dairy');
-    expect(isGoodShelf(milk, 'mid', false)).toBe(true);
-    expect(isGoodShelf(milk, 'door', false)).toBe(false);
-    expect(isGoodShelf(milk, 'door', true)).toBe(true);
+    expect(isGoodShelf(milk, 'mid')).toBe(true);
+    expect(isGoodShelf(milk, 'door')).toBe(false);
   });
 
   it('для кожного виду й категорії є поради в uk та en', () => {
