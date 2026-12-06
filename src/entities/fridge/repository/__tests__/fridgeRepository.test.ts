@@ -51,3 +51,14 @@ describe('fridgeRepository', () => {
     expect(repo.resolveActiveId(null)).toBe(home.id);
   });
 });
+
+describe('fridgeRepository.addShared', () => {
+  it('одразу додає створений спільний холодильник, на який можна перемкнутися', () => {
+    const { repo } = setup();
+    repo.ensurePersonal();
+    expect(repo.addShared('s1', 'Гуртожиток')).toMatchObject({ id: 's1', isPersonal: false, role: 'owner' });
+    expect(repo.resolveActiveId('s1')).toBe('s1');
+    repo.addShared('s1', 'Кімната 305');
+    expect(repo.getById('s1')!.name).toBe('Кімната 305');
+  });
+});

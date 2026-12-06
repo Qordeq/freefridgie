@@ -1,7 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 
 import { syncNow } from '@/features/account';
-import { MAX_FRIDGE_NAME, useActiveFridgeStore } from '@/entities/fridge';
+import { getFridgeRepository, MAX_FRIDGE_NAME, useActiveFridgeStore } from '@/entities/fridge';
 import { getSupabase } from '@/services/supabase/client';
 
 export type FridgeErrorKind = 'offline' | 'account' | 'invalid_code' | 'bad_name' | 'unknown';
@@ -39,8 +39,10 @@ const cleanName = (name: string) => name.trim().slice(0, MAX_FRIDGE_NAME);
 export async function createSharedFridge(name: string): Promise<FridgeResult<string>> {
   const res = await call<string>('create_shared_fridge', { p_id: randomUUID(), p_name: cleanName(name) });
   if (res.ok) {
-    await syncNow();
+    // Одразу локально: перемкнутися можна навіть якщо синхронізація зараз не вдасться.
+    getFridgeRepository().addShared(res.value, cleanName(name));
     useActiveFridgeStore.getState().setActive(res.value);
+    void syncNow();
   }
   return res;
 }

@@ -69,6 +69,26 @@ export function createFridgeRepository(db: SyncDb, deps: FridgeRepositoryDeps) {
       return personal;
     },
 
+    /**
+     * Щойно створений на сервері спільний холодильник — одразу локально, щоб на нього можна було
+     * перемкнутися ще до синхронізації (вона потім підтягне учасників і назву).
+     */
+    addShared(id: string, name: string): Fridge {
+      return db
+        .insert(fridges)
+        .values({
+          id,
+          name,
+          isPersonal: false,
+          role: 'owner',
+          pending: false,
+          createdAt: deps.now().toISOString(),
+        })
+        .onConflictDoUpdate({ target: fridges.id, set: { name } })
+        .returning()
+        .get();
+    },
+
     /** Відкритий холодильник: вибраний, якщо він ще є, інакше особистий. */
     resolveActiveId(activeId: string | null): string | null {
       if (activeId && getById(activeId)) return activeId;

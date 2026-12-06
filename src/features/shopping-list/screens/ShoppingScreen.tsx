@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { useAccount } from '@/features/account';
+import { FridgeSwitcher } from '@/features/fridges';
+import { useActiveFridge, useFridgeMembers } from '@/entities/fridge';
 import { useTheme } from '@/shared/theme';
 import {
   AppText,
@@ -38,6 +41,14 @@ export function ShoppingScreen() {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<ShoppingItem | null>(null);
   const repo = getShoppingRepository();
+  const fridge = useActiveFridge();
+  const members = useFridgeMembers(fridge?.id ?? '');
+  const me = useAccount()?.id;
+  /** У спільному списку — хто додав пункт (якщо не я). */
+  const authorOf = (item: ShoppingItem): string | null => {
+    if (!fridge || fridge.isPersonal || !item.addedBy || item.addedBy === me) return null;
+    return members.find((m) => m.userId === item.addedBy)?.displayName ?? null;
+  };
 
   const save = (patch: { name: string; note: string }) => {
     if (editing && repo.update(editing.id, patch)) setEditing(null);
@@ -63,6 +74,10 @@ export function ShoppingScreen() {
         <HeaderSpacer />
       </HeaderRow>
       <ScreenTitle icon="cart" title={t('shopping.title')} />
+      {/* Список належить відкритому холодильнику: у спільному його бачать і редагують усі учасники. */}
+      <View style={styles.switcher}>
+        <FridgeSwitcher />
+      </View>
       <View style={styles.addRow}>
         <View style={styles.flex}>
           <SearchField
@@ -86,7 +101,7 @@ export function ShoppingScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {open.map((i) => (
-            <Row key={i.id} item={i} onEdit={() => setEditing(i)} />
+            <Row key={i.id} item={i} author={authorOf(i)} onEdit={() => setEditing(i)} />
           ))}
           {done.length > 0 ? (
             <>
@@ -94,7 +109,7 @@ export function ShoppingScreen() {
                 <SectionHeader icon="check">{t('shopping.bought', { count: done.length })}</SectionHeader>
               </View>
               {done.map((i) => (
-                <Row key={i.id} item={i} onEdit={() => setEditing(i)} />
+                <Row key={i.id} item={i} author={authorOf(i)} onEdit={() => setEditing(i)} />
               ))}
               <View style={styles.btns}>
                 <Button
@@ -124,7 +139,7 @@ export function ShoppingScreen() {
   );
 }
 
-function Row({ item, onEdit }: { item: ShoppingItem; onEdit: () => void }) {
+function Row({ item, author, onEdit }: { item: ShoppingItem; author: string | null; onEdit: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const repo = getShoppingRepository();
@@ -150,6 +165,11 @@ function Row({ item, onEdit }: { item: ShoppingItem; onEdit: () => void }) {
             {item.name}
           </AppText>
           {item.note ? <AppText variant="muted">{item.note}</AppText> : null}
+          {author ? (
+            <AppText variant="muted" size={12}>
+              {t('shopping.addedBy', { name: author })}
+            </AppText>
+          ) : null}
         </View>
       </PressableScale>
       <PressableScale
@@ -174,6 +194,7 @@ function Row({ item, onEdit }: { item: ShoppingItem; onEdit: () => void }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  switcher: { flexDirection: 'row' },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   list: { gap: 8, paddingBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 8, minHeight: 56 },

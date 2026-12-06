@@ -14,6 +14,9 @@ jest.mock('../model/shoppingRepository', () => ({ getShoppingRepository: () => m
 jest.mock('../hooks/useShoppingItems', () => ({
   useShoppingItems: () => ({ items: mockItems, loaded: true }),
 }));
+jest.mock('@/features/fridges', () => ({ FridgeSwitcher: () => null }));
+jest.mock('@/features/account', () => ({ useAccount: () => null }));
+jest.mock('@/entities/fridge', () => ({ useActiveFridge: () => null, useFridgeMembers: () => [] }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useFocusEffect: jest.fn(),

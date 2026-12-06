@@ -470,7 +470,8 @@
     "notePlaceholder": "Напр. 2 л, 500 г, десяток",
     "save": "Зберегти",
     "delete": "Видалити",
-    "removed": "Видалено: {{name}}"
+    "removed": "Видалено: {{name}}",
+    "addedBy": "Додав(ла): {{name}}"
   },
   "auth": {
     "back": "Назад",

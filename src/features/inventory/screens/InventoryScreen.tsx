@@ -113,6 +113,14 @@ export function InventoryScreen() {
             style={[styles.iconChip, { backgroundColor: colors.sf, borderColor: colors.ln }]}>
             <Icon name={searchOpen ? 'x' : 'search'} size={size.iconSmall} color={colors.t} />
           </PressableScale>
+          <PressableScale
+            testID="inventory-shopping"
+            hitSlop={8}
+            onPress={() => router.push('/shopping')}
+            accessibilityLabel={t('settings.shopping')}
+            style={[styles.iconChip, { backgroundColor: colors.sf, borderColor: colors.ln }]}>
+            <Icon name="cart" size={size.iconSmall} color={colors.t} />
+          </PressableScale>
           <View accessible accessibilityLabel={t('inventory.total', { count: counts.total })}>
             <Chip glass icon="box" label={String(counts.total)} />
           </View>

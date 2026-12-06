@@ -452,7 +452,8 @@
     "notePlaceholder": "E.g. 2 l, 500 g, a dozen",
     "save": "Save",
     "delete": "Delete",
-    "removed": "Removed: {{name}}"
+    "removed": "Removed: {{name}}",
+    "addedBy": "Added by {{name}}"
   },
   "auth": {
     "back": "Back",
