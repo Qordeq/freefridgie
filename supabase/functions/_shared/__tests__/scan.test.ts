@@ -60,9 +60,64 @@ describe('scanProduct', () => {
       expiryKind: 'printed',
       confidence: 0.92,
       source: 'openfoodfacts',
+      quantity: null,
     });
     expect(calls.web).toEqual([]);
     expect(calls.photo).toEqual([true]);
+  });
+
+  it('продукт без пакування й дати → орієнтовна дата з shelfLifeDays і кількість', async () => {
+    const { d } = deps({
+      photo: {
+        expiresOn: null,
+        confidence: 0.4,
+        name: 'Яйця курячі',
+        category: 'dairy',
+        packaged: false,
+        shelfLifeDays: 25,
+        quantity: 10,
+      },
+    });
+    const r = await scanProduct({ imageBase64: 'x', mode: 'full' }, d);
+    expect(r).toMatchObject({
+      name: 'Яйця курячі',
+      source: 'photo',
+      expiresOn: '2026-12-31',
+      expiryKind: 'estimated',
+      expiryRawText: null,
+      quantity: 10,
+    });
+  });
+
+  it('без пакування, але зі штампом дати → друкована дата, не орієнтовна', async () => {
+    const { d } = deps({
+      photo: { ...datePhoto, name: 'Яйця', packaged: false, shelfLifeDays: 25 },
+    });
+    const r = await scanProduct({ imageBase64: 'x', mode: 'full' }, d);
+    expect(r).toMatchObject({ expiresOn: '2026-12-10', expiryKind: 'printed' });
+  });
+
+  it('упакований продукт без дати → shelfLifeDays ігнорується, дату треба сфотографувати', async () => {
+    const { d } = deps({
+      photo: { expiresOn: null, confidence: 0, name: 'Йогурт', packaged: true, shelfLifeDays: 7 },
+    });
+    const r = await scanProduct({ imageBase64: 'x', mode: 'full' }, d);
+    expect(r).toMatchObject({ expiresOn: null, expiryKind: null });
+  });
+
+  it('безглузді shelfLifeDays і quantity відкидаються', async () => {
+    const { d } = deps({
+      photo: {
+        expiresOn: null,
+        confidence: 0,
+        name: 'Яблука',
+        packaged: false,
+        shelfLifeDays: 900,
+        quantity: -3,
+      },
+    });
+    const r = await scanProduct({ imageBase64: 'x', mode: 'full' }, d);
+    expect(r).toMatchObject({ expiresOn: null, expiryKind: null, quantity: null });
   });
 
   it('немає в OFF → пошук в інтернеті (запит B)', async () => {

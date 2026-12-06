@@ -11,6 +11,13 @@ export function parseIsoDate(value: string | null | undefined): Date | null {
     : null;
 }
 
+/** 'YYYY-MM-DD' + n днів → 'YYYY-MM-DD' (null для невалідної дати). */
+export function addDaysIso(isoDate: string, days: number): string | null {
+  const date = parseIsoDate(isoDate);
+  if (!date) return null;
+  return new Date(date.getTime() + days * 86_400_000).toISOString().slice(0, 10);
+}
+
 export type ExpiryCheck = 'ok' | 'suspicious' | 'missing';
 
 /** SPEC §5.2: раніше −30 днів (дата виготовлення?) або пізніше +5 років — підозріло. */

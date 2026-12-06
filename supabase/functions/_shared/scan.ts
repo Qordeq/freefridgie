@@ -1,6 +1,6 @@
 import { asCategory, type Category } from './categories.ts';
 import { isValidEan13, normalizeBarcode } from './ean.ts';
-import { parseIsoDate, validateExpiry, type ExpiryCheck } from './expiry.ts';
+import { addDaysIso, parseIsoDate, validateExpiry, type ExpiryCheck } from './expiry.ts';
 
 export type ScanInput = {
   imageBase64: string;
@@ -16,9 +16,12 @@ export type ScanResult = {
   barcode: string | null;
   expiresOn: string | null;
   expiryRawText: string | null;
-  expiryKind: 'printed' | 'calculated' | 'month_only' | null;
+  /** estimated — продукт без пакування: дата = сьогодні + типовий термін зберігання від ШІ. */
+  expiryKind: 'printed' | 'calculated' | 'month_only' | 'estimated' | null;
   confidence: number | null;
   source: 'openfoodfacts' | 'web' | 'photo' | null;
+  /** Кількість штук на фото (яйця, яблука); null — не визначено. */
+  quantity: number | null;
 };
 
 /** Сирі дані запиту A (фото). */
@@ -30,7 +33,20 @@ export type PhotoData = {
   name?: unknown;
   category?: unknown;
   barcodeDigits?: unknown;
+  packaged?: unknown;
+  shelfLifeDays?: unknown;
+  quantity?: unknown;
 };
+
+const MAX_SHELF_DAYS = 90;
+const MAX_QUANTITY = 60;
+
+/** Ціле число в межах [1, max] або null. */
+function intInRange(v: unknown, max: number): number | null {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+  const n = Math.round(v);
+  return n >= 1 && n <= max ? n : null;
+}
 
 export type NameHit = { name: string; category: Category | null };
 
@@ -80,7 +96,14 @@ export async function scanProduct(input: ScanInput, deps: ScanDeps): Promise<Sca
   const category = needName ? (hit?.category ?? asCategory(photo.category)) : null;
   const source = !needName ? null : hit ? hit.source : photoName ? 'photo' : null;
 
-  const expiresOn = parseIsoDate(str(photo.expiresOn)) ? str(photo.expiresOn) : null;
+  const printed = parseIsoDate(str(photo.expiresOn)) ? str(photo.expiresOn) : null;
+  // Продукт без пакування й без штампа: орієнтовна дата з типового терміну зберігання.
+  const shelfDays = intInRange(photo.shelfLifeDays, MAX_SHELF_DAYS);
+  const estimated =
+    !printed && needName && photo.packaged === false && shelfDays
+      ? addDaysIso(deps.todayIso, shelfDays)
+      : null;
+  const expiresOn = printed ?? estimated;
   const kind = str(photo.expiryKind);
   const confidence =
     typeof photo.confidence === 'number' && Number.isFinite(photo.confidence)
@@ -92,18 +115,27 @@ export async function scanProduct(input: ScanInput, deps: ScanDeps): Promise<Sca
     category: name ? category : null,
     barcode: barcode ?? photoBarcode,
     expiresOn,
-    expiryRawText: expiresOn || str(photo.expiryRawText) ? str(photo.expiryRawText) : null,
-    expiryKind:
-      expiresOn && kind && (EXPIRY_KINDS as readonly string[]).includes(kind)
+    expiryRawText: printed && str(photo.expiryRawText) ? str(photo.expiryRawText) : null,
+    expiryKind: estimated
+      ? 'estimated'
+      : printed && kind && (EXPIRY_KINDS as readonly string[]).includes(kind)
         ? (kind as ScanResult['expiryKind'])
-        : expiresOn
+        : printed
           ? 'printed'
           : null,
     confidence,
     source,
+    quantity: needName ? intInRange(photo.quantity, MAX_QUANTITY) : null,
   };
   const check: ExpiryCheck = validateExpiry(result.expiresOn, deps.todayIso);
-  deps.log?.('scan', { mode: input.mode, source, hasName: !!name, check, confidence });
+  deps.log?.('scan', {
+    mode: input.mode,
+    source,
+    hasName: !!name,
+    check,
+    confidence,
+    estimated: !!estimated,
+  });
   return result;
 }
 

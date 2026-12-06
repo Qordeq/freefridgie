@@ -24,6 +24,7 @@ initI18n('uk');
 const item = (id: string, name: string, done = false): ShoppingItem => ({
   id,
   name,
+  note: null,
   done,
   createdAt: '2026-12-06T09:00:00Z',
 });

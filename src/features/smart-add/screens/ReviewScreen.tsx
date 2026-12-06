@@ -79,8 +79,18 @@ export function ReviewScreen() {
       }}
       nameBadge={source ? { tone: 'pk', icon: 'check', label: t(`review.sources.${source}`) } : undefined}
       nameHint={draft.name ? undefined : t('review.noName')}
-      dateNote={draft.expiryRawText ? t('review.onPackage', { text: draft.expiryRawText }) : undefined}
-      dateWarn={draft.expiryCheck !== 'ok' || (draft.confidence ?? 1) < MIN_CONFIDENCE}
+      dateNote={
+        draft.expiryKind === 'estimated'
+          ? t('review.estimated')
+          : draft.expiryRawText
+            ? t('review.onPackage', { text: draft.expiryRawText })
+            : undefined
+      }
+      dateWarn={
+        draft.expiryKind === 'estimated' ||
+        draft.expiryCheck !== 'ok' ||
+        (draft.confidence ?? 1) < MIN_CONFIDENCE
+      }
       autoOpenDate={draft.name !== null && draft.expiresOn === null}
       onBack={() => {
         dispatch({ type: 'start' });

@@ -10,6 +10,8 @@ export type ScanResult = {
   expiryKind: Exclude<ExpiryKind, 'manual'> | null;
   confidence: number | null;
   source: Exclude<ProductSource, 'manual'> | null;
+  /** Кількість штук на фото (яйця, яблука); null — не визначено. */
+  quantity: number | null;
 };
 
 export type ScanInput = {

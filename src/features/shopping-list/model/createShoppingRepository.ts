@@ -10,7 +10,10 @@ export type ShoppingRepositoryDeps = { uuid: () => string; now: () => Date };
 /** Довжина назви пункту (як назва продукту). */
 export const MAX_ITEM_NAME = 60;
 
-const clean = (name: string) => name.trim().replace(/\s+/g, ' ').slice(0, MAX_ITEM_NAME);
+/** Довжина поля «скільки купити». */
+export const MAX_ITEM_NOTE = 20;
+
+const clean = (name: string, max = MAX_ITEM_NAME) => name.trim().replace(/\s+/g, ' ').slice(0, max);
 
 /** Список покупок (SPEC §4 shopping_items, §10.3). Фабрика — для тестів на better-sqlite3. */
 export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDeps) {
@@ -68,6 +71,19 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
           .where(eq(shoppingItems.id, id))
           .returning({ id: shoppingItems.id })
           .all().length > 0
+      );
+    },
+
+    /**
+     * Редагування пункту: назва (порожня — без змін) і «скільки купити» (порожньо — прибрати).
+     * Повертає оновлений пункт або null, якщо такого немає / назва порожня.
+     */
+    update(id: string, patch: { name: string; note?: string | null }): ShoppingItem | null {
+      const name = clean(patch.name);
+      if (!name) return null;
+      const note = patch.note ? clean(patch.note, MAX_ITEM_NOTE) || null : null;
+      return (
+        db.update(shoppingItems).set({ name, note }).where(eq(shoppingItems.id, id)).returning().get() ?? null
       );
     },
 

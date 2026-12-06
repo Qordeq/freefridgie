@@ -86,6 +86,7 @@
     "save": "Зберегти",
     "noName": "Не вдалося визначити продукт — введіть назву",
     "onPackage": "На пакуванні: {{text}}",
+    "estimated": "Дати на продукті немає — це орієнтовний термін. Перевірте",
     "sources": {
       "photo": "з упаковки",
       "openfoodfacts": "Open Food Facts",
@@ -461,6 +462,14 @@
     "bought_few": "Куплено: {{count}}",
     "bought_many": "Куплено: {{count}}",
     "bought_other": "Куплено: {{count}}",
-    "clearDone": "Очистити куплене"
+    "clearDone": "Очистити куплене",
+    "edit": "Редагувати",
+    "editTitle": "Редагувати пункт",
+    "name": "Назва",
+    "note": "Скільки купити",
+    "notePlaceholder": "Напр. 2 л, 500 г, десяток",
+    "save": "Зберегти",
+    "delete": "Видалити",
+    "removed": "Видалено: {{name}}"
   }
 }

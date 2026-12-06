@@ -21,7 +21,8 @@ export const ZONES = ['fridge', 'freezer'] as const;
 /** Полиці з дизайну (SH у прототипі): 4 у холодильнику, 2 шухляди в морозилці. */
 export const SHELVES = ['top', 'mid', 'low', 'door', 'ftop', 'flow'] as const;
 
-export const EXPIRY_KINDS = ['printed', 'calculated', 'month_only', 'manual'] as const;
+/** estimated — продукт без пакування (овочі, яйця): типовий термін зберігання від ШІ. */
+export const EXPIRY_KINDS = ['printed', 'calculated', 'month_only', 'estimated', 'manual'] as const;
 export const PRODUCT_STATUSES = ['active', 'consumed', 'discarded'] as const;
 export const PRODUCT_SOURCES = ['openfoodfacts', 'web', 'photo', 'manual', 'local'] as const;
 
@@ -57,6 +58,8 @@ export const products = sqliteTable(
 export const shoppingItems = sqliteTable('shopping_items', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
+  /** Скільки купити, вільним текстом: «2 л», «500 г», «десяток». */
+  note: text('note'),
   done: integer('done', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').notNull(),
 });

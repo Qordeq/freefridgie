@@ -12,6 +12,7 @@ const scan = (r: Partial<ScanResult>): ScanResult => ({
   expiryKind: null,
   confidence: null,
   source: null,
+  quantity: null,
   ...r,
 });
 
@@ -138,6 +139,25 @@ describe('analyzePhoto (SPEC §7.2–7.3)', () => {
     const r = await analyzePhoto({ imageBase64: img, mode: 'date', draft: e.draft }, second.d);
     expect(second.calls[0]).toMatchObject({ mode: 'date_only', knownName: 'Кефір' });
     expect(r).toEqual({ type: 'review', draft: { ...e.draft, expiresOn: null, expiryCheck: 'missing' } });
+  });
+
+  it('продукт без пакування → одразу review з орієнтовною датою, кількість обрізається до 9', async () => {
+    const { d } = deps({
+      result: scan({
+        name: 'Яйця курячі',
+        category: 'dairy',
+        expiresOn: '2026-12-31',
+        expiryKind: 'estimated',
+        confidence: 0.5,
+        source: 'photo',
+        quantity: 10,
+      }),
+    });
+    const e = await analyzePhoto({ imageBase64: img, mode: 'product' }, d);
+    expect(e).toMatchObject({
+      type: 'review',
+      draft: { name: 'Яйця курячі', expiresOn: '2026-12-31', expiryKind: 'estimated', quantity: 9 },
+    });
   });
 
   it('немає назви → review з порожньою назвою', async () => {

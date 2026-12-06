@@ -33,6 +33,9 @@ export const EMPTY_DRAFT: ProductDraft = {
   quantity: 1,
 };
 
+/** Межа степера кількості й CHECK у БД (products_quantity_range). */
+const MAX_QUANTITY = 9;
+
 const clean = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
 
 /** Поля дати з відповіді ШІ + перевірка правдоподібності (SPEC §5.2). */
@@ -94,6 +97,8 @@ export async function analyzePhoto(input: AnalyzeInput, deps: AnalyzeDeps): Prom
     category: r.category ?? (name ? guessCategory(name) : null),
     barcode: barcode ?? r.barcode,
     source: name ? r.source : null,
+    // Поштучні продукти без пакування (яйця, яблука): кількість з фото, у межах степера 1–9.
+    quantity: r.quantity ? Math.min(MAX_QUANTITY, r.quantity) : base.quantity,
     ...dateFields(r, deps.today),
   };
   if (name && !draft.expiresOn) return { type: 'needDate', draft };

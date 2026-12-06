@@ -36,6 +36,7 @@ describe('parseScanResult', () => {
       expiryKind: 'printed',
       confidence: 0.9,
       source: 'openfoodfacts',
+      quantity: null,
     });
   });
 

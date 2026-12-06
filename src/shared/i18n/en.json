@@ -84,6 +84,7 @@
     "save": "Save",
     "noName": "Could not identify the product — enter a name",
     "onPackage": "On the package: {{text}}",
+    "estimated": "No date on the product — this is an estimate. Please check",
     "sources": {
       "photo": "from package",
       "openfoodfacts": "Open Food Facts",
@@ -443,6 +444,14 @@
     "emptyHint": "Add an item by hand or the missing ingredients from a recipe page",
     "bought_one": "Bought: {{count}}",
     "bought_other": "Bought: {{count}}",
-    "clearDone": "Clear bought items"
+    "clearDone": "Clear bought items",
+    "edit": "Edit",
+    "editTitle": "Edit item",
+    "name": "Name",
+    "note": "How much to buy",
+    "notePlaceholder": "E.g. 2 l, 500 g, a dozen",
+    "save": "Save",
+    "delete": "Delete",
+    "removed": "Removed: {{name}}"
   }
 }

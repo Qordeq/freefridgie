@@ -18,8 +18,10 @@ import {
   ScreenTitle,
   SearchField,
   SectionHeader,
+  toast,
 } from '@/shared/ui';
 
+import { EditItemSheet } from '../components/EditItemSheet';
 import { useShoppingItems } from '../hooks/useShoppingItems';
 import type { ShoppingItem } from '../model/createShoppingRepository';
 import { getShoppingRepository } from '../model/shoppingRepository';
@@ -34,7 +36,18 @@ export function ShoppingScreen() {
   const { t } = useTranslation();
   const { items, loaded } = useShoppingItems();
   const [name, setName] = useState('');
+  const [editing, setEditing] = useState<ShoppingItem | null>(null);
   const repo = getShoppingRepository();
+
+  const save = (patch: { name: string; note: string }) => {
+    if (editing && repo.update(editing.id, patch)) setEditing(null);
+  };
+  const removeEditing = () => {
+    if (!editing) return;
+    repo.remove(editing.id);
+    toast(t('shopping.removed', { name: editing.name }), { icon: 'trash' });
+    setEditing(null);
+  };
 
   // Текст із події Enter: стан поля може ще не встигнути оновитися.
   const add = (text: string = name) => {
@@ -73,7 +86,7 @@ export function ShoppingScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {open.map((i) => (
-            <Row key={i.id} item={i} />
+            <Row key={i.id} item={i} onEdit={() => setEditing(i)} />
           ))}
           {done.length > 0 ? (
             <>
@@ -81,7 +94,7 @@ export function ShoppingScreen() {
                 <SectionHeader icon="check">{t('shopping.bought', { count: done.length })}</SectionHeader>
               </View>
               {done.map((i) => (
-                <Row key={i.id} item={i} />
+                <Row key={i.id} item={i} onEdit={() => setEditing(i)} />
               ))}
               <View style={styles.btns}>
                 <Button
@@ -98,11 +111,20 @@ export function ShoppingScreen() {
           ) : null}
         </ScrollView>
       )}
+      {editing ? (
+        <EditItemSheet
+          key={editing.id}
+          item={editing}
+          onSave={save}
+          onDelete={removeEditing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
     </Screen>
   );
 }
 
-function Row({ item }: { item: ShoppingItem }) {
+function Row({ item, onEdit }: { item: ShoppingItem; onEdit: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const repo = getShoppingRepository();
@@ -123,12 +145,20 @@ function Row({ item }: { item: ShoppingItem }) {
           ]}>
           {item.done ? <Icon name="check" size={16} color={colors.bg} /> : null}
         </View>
-        <AppText
-          weight="bold"
-          color={item.done ? colors.tm : colors.t}
-          style={[styles.flex, item.done && styles.strike]}>
-          {item.name}
-        </AppText>
+        <View style={styles.flex}>
+          <AppText weight="bold" color={item.done ? colors.tm : colors.t} style={item.done && styles.strike}>
+            {item.name}
+          </AppText>
+          {item.note ? <AppText variant="muted">{item.note}</AppText> : null}
+        </View>
+      </PressableScale>
+      <PressableScale
+        onPress={onEdit}
+        accessibilityLabel={`${t('shopping.edit')}: ${item.name}`}
+        hitSlop={8}
+        style={styles.remove}
+        testID={`shopping-edit-${item.name}`}>
+        <Icon name="pen" size={20} color={colors.tm} />
       </PressableScale>
       <PressableScale
         onPress={() => repo.remove(item.id)}

@@ -35,6 +35,19 @@ describe('shoppingRepository', () => {
     expect(repo.list()).toHaveLength(2);
   });
 
+  it('update змінює назву й «скільки купити»; порожня назва не зберігається', () => {
+    const repo = setup();
+    const a = repo.add('молоко')!;
+    expect(repo.update(a.id, { name: '  Молоко 2.5% ', note: ' 2 л ' })).toMatchObject({
+      name: 'Молоко 2.5%',
+      note: '2 л',
+    });
+    expect(repo.update(a.id, { name: 'Молоко', note: '' })).toMatchObject({ name: 'Молоко', note: null });
+    expect(repo.update(a.id, { name: '   ', note: '1 л' })).toBeNull();
+    expect(repo.list()[0]).toMatchObject({ name: 'Молоко', note: null });
+    expect(repo.update('nope', { name: 'Хліб' })).toBeNull();
+  });
+
   it('addMany рахує лише нові пункти', () => {
     const repo = setup();
     repo.add('сметана');

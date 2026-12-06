@@ -5,9 +5,10 @@ import { palettes, ThemeProvider } from '@/shared/theme';
 import { Icon, ICON_NAMES, Pill, Toggle } from '..';
 
 describe('shared/ui', () => {
-  it('має всі 35 SVG-символів з дизайну + доповнення cart', async () => {
-    expect(ICON_NAMES).toHaveLength(36);
+  it('має всі 35 SVG-символів з дизайну + доповнення cart і pen', async () => {
+    expect(ICON_NAMES).toHaveLength(37);
     expect(ICON_NAMES).toContain('cart');
+    expect(ICON_NAMES).toContain('pen');
     for (const name of ICON_NAMES) await render(<Icon name={name} color="#fff" />);
   });
 

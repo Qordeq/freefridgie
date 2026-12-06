@@ -3,7 +3,7 @@ import { normalizeBarcode, parseIsoDate } from '@/shared/lib';
 
 import type { ScanResult } from './productRecognizer';
 
-const KINDS = ['printed', 'calculated', 'month_only'] as const;
+const KINDS = ['printed', 'calculated', 'month_only', 'estimated'] as const;
 const SOURCES = ['openfoodfacts', 'web', 'photo', 'local'] as const;
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
@@ -27,5 +27,7 @@ export function parseScanResult(data: unknown): ScanResult {
     expiryKind: expiresOn ? oneOf(KINDS, d.expiryKind) : null,
     confidence,
     source: oneOf(SOURCES, d.source),
+    quantity:
+      typeof d.quantity === 'number' && Number.isInteger(d.quantity) && d.quantity >= 1 ? d.quantity : null,
   };
 }
