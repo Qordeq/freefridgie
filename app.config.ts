@@ -40,6 +40,8 @@ const config: ExpoConfig = {
       },
     ],
     'expo-localization',
+    // Лише локальні нагадування (SPEC §9): без push-entitlement на iOS.
+    ['expo-notifications', { color: '#7FD0FF', enableRemoteNotifications: false }],
     [
       'expo-splash-screen',
       {

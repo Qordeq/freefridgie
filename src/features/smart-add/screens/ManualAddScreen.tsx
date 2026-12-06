@@ -7,6 +7,7 @@ import {
   type ProductValidationIssue,
 } from '@/entities/product';
 import { useInventoryUi } from '@/features/inventory';
+import { afterProductAdded } from '@/features/notifications';
 import { normalizeBarcode } from '@/shared/lib';
 import { toast } from '@/shared/ui';
 
@@ -34,6 +35,7 @@ export function ManualAddScreen() {
       showAdded(p.id, p.zone);
       toast(t('product.added', { name: p.name }));
       router.dismissTo('/');
+      void afterProductAdded(p).catch((e: unknown) => console.error('[notifications] after add', e));
       return null;
     } catch (e) {
       if (e instanceof ProductValidationError) return failed(e.issue, t('manual.saveFailed'));

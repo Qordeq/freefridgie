@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { openAppSettings, requestNotificationPermission } from '@/services/permissions/permissions';
+import { useNotificationPermission } from '@/services/permissions/useNotificationPermission';
 
 import type { Language } from '@/shared/i18n';
 import { fontSize, radius, themeOrder, themeSwatches, useTheme, type ThemeName } from '@/shared/theme';
@@ -12,9 +16,12 @@ import {
   Segmented,
   Stepper,
   Tile,
+  toast,
   Toggle,
   type IconName,
 } from '@/shared/ui';
+
+import { ReminderHourSheet } from '../components/ReminderHourSheet';
 
 import { LEAD_MAX, LEAD_MIN, useSettingsStore } from '../model/settingsStore';
 
@@ -23,6 +30,23 @@ export function SettingsScreen() {
   const { t } = useTranslation();
   const s = useSettingsStore();
   const hour = `${String(s.reminderHour).padStart(2, '0')}:00`;
+  const [permission, recheck] = useNotificationPermission();
+  const [hourOpen, setHourOpen] = useState(false);
+
+  // «Сповіщення» = майстер-перемикач + системний дозвіл (рішення 11).
+  const setNotifications = async (on: boolean) => {
+    if (!on) return s.setFlag('notificationsEnabled', false);
+    s.setNotificationsAsked();
+    const state = await requestNotificationPermission();
+    recheck();
+    if (state === 'granted') return s.setFlag('notificationsEnabled', true);
+    toast(t('reminders.blocked'), { icon: 'alert', tone: 'er' });
+    if (state === 'blocked') void openAppSettings();
+  };
+  const value = (key: (typeof toggles)[number]['key']) =>
+    key === 'notificationsEnabled' ? s.notificationsEnabled && permission === 'granted' : s[key];
+  const change = (key: (typeof toggles)[number]['key'], v: boolean) =>
+    key === 'notificationsEnabled' ? void setNotifications(v) : s.setFlag(key, v);
 
   const toggles: {
     key: 'notificationsEnabled' | 'remindersEnabled' | 'instantWarnings';
@@ -69,9 +93,23 @@ export function SettingsScreen() {
 
         {toggles.map((g) => (
           <FieldRow key={g.key}>
-            <Tile icon={g.icon} />
-            <AppText style={styles.flex}>{g.label}</AppText>
-            <Toggle value={s[g.key]} onChange={(v) => s.setFlag(g.key, v)} label={g.label} />
+            {g.key === 'remindersEnabled' ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('settings.hourTitle')}
+                onPress={() => setHourOpen(true)}
+                style={styles.pressRow}
+                testID="reminder-hour">
+                <Tile icon={g.icon} />
+                <AppText style={styles.flex}>{g.label}</AppText>
+              </Pressable>
+            ) : (
+              <>
+                <Tile icon={g.icon} />
+                <AppText style={styles.flex}>{g.label}</AppText>
+              </>
+            )}
+            <Toggle value={value(g.key)} onChange={(v) => change(g.key, v)} label={g.label} />
           </FieldRow>
         ))}
 
@@ -91,6 +129,12 @@ export function SettingsScreen() {
           />
         </FieldRow>
       </ScrollView>
+      <ReminderHourSheet
+        visible={hourOpen}
+        hour={s.reminderHour}
+        onChange={s.setReminderHour}
+        onClose={() => setHourOpen(false)}
+      />
     </Screen>
   );
 }
@@ -132,6 +176,7 @@ function Swatch({ a, b, border }: { a: string; b: string; border: string }) {
 const styles = StyleSheet.create({
   list: { gap: 8, paddingBottom: 8 },
   flex: { flex: 1 },
+  pressRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionGap: { marginTop: 4 },
   themes: { flexDirection: 'row', gap: 10 },
   themeBtn: {

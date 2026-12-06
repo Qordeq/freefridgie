@@ -290,6 +290,7 @@ export const motion = {
   pop: 500,
   toast: 2200,
   stagger: 60, // animation-delay i*.06s
+  alertStagger: 80, // сповіщення: animation-delay i*.08s
 } as const;
 
 /**

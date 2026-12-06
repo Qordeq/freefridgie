@@ -20,6 +20,8 @@ export type Settings = {
   theme: ThemeName;
   language: Language;
   onboarded: boolean;
+  /** Чи вже питали дозвіл на сповіщення після першого продукту (SPEC §9). */
+  notificationsAsked: boolean;
 };
 
 type Actions = {
@@ -27,6 +29,8 @@ type Actions = {
   setLanguage: (language: Language) => void;
   setLeadDays: (days: number) => void;
   setFlag: (key: 'notificationsEnabled' | 'remindersEnabled' | 'instantWarnings', value: boolean) => void;
+  setReminderHour: (hour: number) => void;
+  setNotificationsAsked: () => void;
   completeOnboarding: () => void;
 };
 
@@ -48,6 +52,7 @@ export const defaultSettings: Settings = {
   theme: 'chrome',
   language: 'uk',
   onboarded: false,
+  notificationsAsked: false,
 };
 
 export const useSettingsStore = create<Settings & Actions>()(
@@ -61,6 +66,8 @@ export const useSettingsStore = create<Settings & Actions>()(
         set({ leadDays, reminderOffsets: offsetsFor(leadDays) });
       },
       setFlag: (key, value) => set({ [key]: value } as Pick<Settings, typeof key>),
+      setReminderHour: (hour) => set({ reminderHour: ((Math.round(hour) % 24) + 24) % 24 }),
+      setNotificationsAsked: () => set({ notificationsAsked: true }),
       completeOnboarding: () => set({ onboarded: true }),
     }),
     {

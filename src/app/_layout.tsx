@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { NotificationsHost } from '@/features/notifications';
 import { useSettingsStore } from '@/features/settings';
 import { useDatabase } from '@/services/db';
 import { i18n, initI18n } from '@/shared/i18n';
@@ -62,17 +63,20 @@ export default function RootLayout() {
                 <ErrorState title={i18n.t('app.dbError')} />
               </View>
             ) : (
-              <Stack
-                screenOptions={{ headerShown: false, contentStyle: styles.transparent, animation: 'fade' }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="onboarding" />
-                <Stack.Screen
-                  name="add"
-                  options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-                />
-                <Stack.Screen name="product/[id]" />
-                <Stack.Screen name="product/edit/[id]" />
-              </Stack>
+              <>
+                <Stack
+                  screenOptions={{ headerShown: false, contentStyle: styles.transparent, animation: 'fade' }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="onboarding" />
+                  <Stack.Screen
+                    name="add"
+                    options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+                  />
+                  <Stack.Screen name="product/[id]" />
+                  <Stack.Screen name="product/edit/[id]" />
+                </Stack>
+                <NotificationsHost />
+              </>
             )}
             <ToastHost />
             <StatusBar style={isLight ? 'dark' : 'light'} />

@@ -158,7 +158,12 @@
       "mint": "Mint",
       "amber": "Amber",
       "light": "Light"
-    }
+    },
+    "hourTitle": "Reminder time",
+    "hourHint": "Every day at this hour — about products that expire soon.",
+    "hourDone": "Done",
+    "earlier": "Earlier",
+    "later": "Later"
   },
   "app": {
     "dbError": "Could not open the database. Restart the app."
@@ -329,5 +334,32 @@
     "fromHistory": "from history",
     "saveFailed": "Could not save",
     "done": "Done"
+  },
+  "reminders": {
+    "channel": "Expiry dates",
+    "single": {
+      "today": "Today is the last day for {{name}}",
+      "tomorrow": "{{name}} expires tomorrow",
+      "inDays_one": "{{name}} expires in {{count}} day — check recipes",
+      "inDays_other": "{{name}} expires in {{count}} days — check recipes"
+    },
+    "digest": {
+      "today": "Last day today: {{list}}",
+      "tomorrow": "Expiring tomorrow: {{list}}",
+      "inDays_one": "Expiring in {{count}} day: {{list}}",
+      "inDays_other": "Expiring in {{count}} days: {{list}}",
+      "mixed": "Expiring soon: {{list}}"
+    },
+    "listTwo": "{{a}} and {{b}}",
+    "listMore": "{{list}} and {{count}} more",
+    "prompt": {
+      "title": "Remind you before {{name}} goes bad?",
+      "text": "We will send a notification at {{time}} while the product can still be used.",
+      "accept": "Remind me",
+      "later": "Not now"
+    },
+    "enabled": "Reminders are on",
+    "blocked": "Notifications are turned off in phone settings",
+    "openSettings": "Open settings"
   }
 }

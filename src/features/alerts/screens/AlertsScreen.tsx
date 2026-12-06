@@ -1,6 +1,7 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -11,23 +12,79 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import {
+  needsAttention,
+  ProductRow,
+  useActiveProducts,
+  useProductView,
+  type Product,
+  type ProductView,
+} from '@/entities/product';
+import { useToday } from '@/shared/lib';
 import { useTheme } from '@/shared/theme';
-import { EmptyState, HeaderRow, Icon, Screen, ScreenTitle } from '@/shared/ui';
+import { EmptyState, HeaderRow, Icon, Loader, Screen, ScreenTitle } from '@/shared/ui';
 
 /**
- * «Сповіщення» (дизайн: isAlerts) — рішення 2: обчислюваний список продуктів, що псуються.
- * Етап 1: шапка з дзвіночком, що гойдається, і порожній стан. Список — етап 3.
+ * «Сповіщення» (дизайн: isAlerts) — рішення 2: обчислюваний список своїх продуктів,
+ * що прострочені або псуються протягом 3 днів; тап → екран продукту.
  */
 export function AlertsScreen() {
   const { t } = useTranslation();
+  const today = useToday();
+  const toView = useProductView();
+  const { products, loaded } = useActiveProducts();
+
+  const alerts = products
+    .filter((p) => !p.isForeign)
+    .map((p) => ({ product: p, view: toView(p, today) }))
+    .filter(({ view }) => needsAttention(view.days))
+    .sort((a, b) => (a.view.days ?? 0) - (b.view.days ?? 0));
+
   return (
     <Screen testID="alerts-screen">
       <HeaderRow>
         <ScreenTitle icon="bell" title={t('alerts.title')} />
         <SwingingBell />
       </HeaderRow>
-      <EmptyState icon="leaf" title={t('alerts.empty')} />
+      {!loaded ? (
+        <Loader label={t('alerts.title')} />
+      ) : alerts.length === 0 ? (
+        <EmptyState icon="leaf" title={t('alerts.empty')} />
+      ) : (
+        <ScrollView
+          style={styles.sc}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}>
+          {alerts.map(({ product, view }, i) => (
+            <AlertRow key={product.id} product={product} view={view} index={i} />
+          ))}
+        </ScrollView>
+      )}
     </Screen>
+  );
+}
+
+function AlertRow({ product, view, index }: { product: Product; view: ProductView; index: number }) {
+  const { t } = useTranslation();
+  const d = view.days ?? 0;
+  const title =
+    d < 0
+      ? t('alerts.expired', { name: product.name })
+      : d === 0
+        ? t('alerts.expiresToday', { name: product.name })
+        : d === 1
+          ? t('alerts.expiresTomorrow', { name: product.name })
+          : t('alerts.expiresIn', { name: product.name, count: d });
+  return (
+    <ProductRow
+      view={view}
+      title={title}
+      subtitle={t(`shelves.${product.shelf}`)}
+      alert
+      index={index}
+      onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })}
+      testID={`alert-${product.id}`}
+    />
   );
 }
 
@@ -67,3 +124,8 @@ function SwingingBell() {
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({
+  sc: { flex: 1 },
+  list: { gap: 8 },
+});
