@@ -1,0 +1,546 @@
+{
+  "onboarding": {
+    "title": "Know what is in your fridge",
+    "photo": "Photo of the package",
+    "alerts": "Expiry alerts",
+    "recipes": "Recipes from what you have",
+    "start": "Start"
+  },
+  "tabs": {
+    "products": "Products",
+    "recipes": "Recipes",
+    "alerts": "Alerts",
+    "profile": "Profile",
+    "addPhoto": "Add by photo"
+  },
+  "inventory": {
+    "title": "Products",
+    "statExpired": "Expired",
+    "statSoon": "Soon",
+    "statFresh": "Fresh",
+    "fridge": "Fridge",
+    "freezer": "Freezer",
+    "dragHint": "Drag items between shelves",
+    "emptyTitle": "The fridge is empty",
+    "emptyText": "Take a photo of your first product",
+    "search": "Search products",
+    "searchOpen": "Search",
+    "searchClose": "Close search",
+    "nothingFound": "Nothing found",
+    "all": "All",
+    "manual": "Enter manually",
+    "total": "Items in total: {{count}}"
+  },
+  "shelves": {
+    "top": "Top shelf",
+    "mid": "Middle shelf",
+    "low": "Bottom shelf",
+    "door": "Door",
+    "ftop": "Top drawer",
+    "flow": "Bottom drawer",
+    "mid2": "Middle shelf 2",
+    "mid3": "Middle shelf 3",
+    "fmid": "Middle drawer"
+  },
+  "freshness": {
+    "expired": "Expired",
+    "today": "Today",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "months": "{{count}} mo"
+  },
+  "camera": {
+    "close": "Close",
+    "title": "Point at the package",
+    "reading": "Reading name and date",
+    "name": "Name",
+    "date": "Date",
+    "barcode": "Barcode",
+    "shoot": "Take photo",
+    "dateTitle": "Take a photo of the date",
+    "barcodeFound": "Barcode found",
+    "dateNeeded": "Name found. Now take a photo of the date",
+    "permissionTitle": "The camera lets you add products with one photo",
+    "permissionText": "Allow camera access in phone settings or add the product manually.",
+    "allow": "Allow camera",
+    "openSettings": "Open settings",
+    "unavailable": "The camera is not available on this device",
+    "offline": "No connection",
+    "failed": "Could not recognise it, try again or enter manually",
+    "failedLimit": "Today’s recognition limit is used up — enter manually",
+    "failedUnavailable": "Photo recognition is not connected yet — enter manually",
+    "retry": "Retry",
+    "manual": "Manual"
+  },
+  "review": {
+    "back": "Back",
+    "title": "Recognized",
+    "fromPackage": "from package",
+    "quantity": "Quantity",
+    "pcs": "pcs",
+    "less": "Less",
+    "more": "More",
+    "bestBefore": "Best before",
+    "shelf": "Shelf",
+    "checkPackage": "Check the date on the package before saving.",
+    "save": "Save",
+    "noName": "Could not identify the product — enter a name",
+    "onPackage": "On the package: {{text}}",
+    "estimated": "No date on the product — this is an estimate. Please check",
+    "sources": {
+      "photo": "from package",
+      "openfoodfacts": "Open Food Facts",
+      "web": "from the web",
+      "local": "from history"
+    }
+  },
+  "product": {
+    "back": "Back",
+    "delete": "Delete",
+    "tips": "Storage tips",
+    "where": "Where to keep",
+    "howLong": "How long",
+    "keepFresh": "To keep it fresh",
+    "hint": "Guidelines. Check the package.",
+    "recipes": "Recipes",
+    "used": "Used",
+    "moveTo": "Move to:",
+    "keep": "Keep",
+    "betterSpot": "{{name}}: better spot available",
+    "goodSpot": "Good spot: {{shelf}}",
+    "moved": "Moved: {{name}}",
+    "added": "Added: {{name}}",
+    "usedToast": "Used: {{name}}",
+    "moveToShelf": "Move to {{shelf}}",
+    "trashTitle": "Remove item",
+    "discard": "Threw it away",
+    "discardHint": "The item went bad",
+    "removeMistake": "Delete",
+    "removeMistakeHint": "Added by mistake",
+    "cancel": "Cancel",
+    "discardedToast": "Thrown away: {{name}}",
+    "removedToast": "Deleted: {{name}}",
+    "edit": "Edit",
+    "notFound": "Item not found"
+  },
+  "recipes": {
+    "title": "What to cook",
+    "search": "Dish or ingredient",
+    "save": "Save recipe",
+    "source": "Recipes are picked by AI (Gemini)",
+    "nothingFound": "Nothing found",
+    "allSet": "All set",
+    "missing": "Missing {{count}}",
+    "minutes": "{{count}} min",
+    "filters": {
+      "all": "All",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "quick": "Under 20 min",
+      "vegetarian": "Vegetarian",
+      "mine": "From my items"
+    },
+    "needMore": "Add more products to get recipes",
+    "saves": "Saves: {{name}} ({{when}})",
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
+    },
+    "loading": "Picking recipes",
+    "saved": "Saved recipes",
+    "offline": "No connection",
+    "offlineHint": "Recipes will appear once you are online",
+    "retry": "Retry",
+    "failed": "Couldn't pick recipes",
+    "limit": "Today's recipe limit is used up. Try again tomorrow",
+    "unavailable": "Recipes are not available yet",
+    "unavailableHint": "The recipe server is not connected yet",
+    "addProducts": "Add a product",
+    "more": "Other options",
+    "moreLoading": "Looking for other options",
+    "noMore": "No other options found",
+    "none": "Couldn't make a dish from these items"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "expired": "{{name}} expired",
+    "expiresToday": "{{name}} expires today",
+    "expiresTomorrow": "{{name}} expires tomorrow",
+    "expiresIn": "{{name}} expires in {{count}} days",
+    "empty": "All fresh — nothing is expiring"
+  },
+  "settings": {
+    "title": "Profile",
+    "account": "Your account",
+    "anonymous": "Anonymous · no sign-up",
+    "theme": "Theme",
+    "language": "Language",
+    "notifications": "Notifications",
+    "reminderAt": "Reminder at {{time}}",
+    "instant": "Instant warnings",
+    "lead": "Notify before",
+    "days": "days",
+    "less": "Less",
+    "more": "More",
+    "themes": {
+      "chrome": "Chrome",
+      "mint": "Mint",
+      "amber": "Amber",
+      "light": "Light"
+    },
+    "hourTitle": "Reminder time",
+    "hourHint": "Every day at this hour — about products that expire soon.",
+    "hourDone": "Done",
+    "earlier": "Earlier",
+    "later": "Later",
+    "shopping": "Shopping list",
+    "shoppingCount_one": "{{count}} item",
+    "shoppingCount_other": "{{count}} items",
+    "shoppingEmpty": "Empty"
+  },
+  "app": {
+    "dbError": "Could not open the database. Restart the app."
+  },
+  "categories": {
+    "dairy": "Dairy",
+    "meat": "Meat & fish",
+    "vegetables": "Vegetables",
+    "fruits": "Fruit",
+    "bakery": "Bakery",
+    "drinks": "Drinks",
+    "grocery": "Pantry",
+    "frozen": "Frozen",
+    "ready": "Ready meals",
+    "other": "Other"
+  },
+  "tips": {
+    "kinds": {
+      "milk": {
+        "where": "Middle shelf near the back wall, not on the door: it is warmer there.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–4 days.",
+        "keepFresh": "Close tightly: milk absorbs other smells."
+      },
+      "cheese": {
+        "where": "Lower or middle shelf.",
+        "howLong": "Hard: 2–3 weeks. Soft: 5–7 days.",
+        "keepFresh": "Wrap in parchment, not cling film: the cheese will not sweat."
+      },
+      "smetana": {
+        "where": "Middle shelf.",
+        "howLong": "Opened: 5–7 days.",
+        "keepFresh": "Use a dry spoon: moisture spoils it faster."
+      },
+      "kefir": {
+        "where": "Middle shelf.",
+        "howLong": "Opened: 3–4 days.",
+        "keepFresh": "Keep the bottle closed and shake before use."
+      },
+      "butter": {
+        "where": "Top shelf or door.",
+        "howLong": "Fridge: 1–2 months. Freezer: up to 6 months.",
+        "keepFresh": "Keep it wrapped: butter absorbs smells."
+      },
+      "tomato": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "Ripe: 3–5 days.",
+        "keepFresh": "Unripe ones taste better at room temperature."
+      },
+      "eggs": {
+        "where": "Middle shelf, not the door.",
+        "howLong": "3–4 weeks.",
+        "keepFresh": "Wash only before cooking: the shell protects against bacteria."
+      },
+      "cucumber": {
+        "where": "Lower shelf.",
+        "howLong": "5–7 days.",
+        "keepFresh": "Keep away from tomatoes: they speed up spoilage."
+      },
+      "salad": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "3–5 days.",
+        "keepFresh": "Wrap in a paper towel: it absorbs moisture and keeps leaves crisp."
+      },
+      "carrot": {
+        "where": "Lower shelf.",
+        "howLong": "2–4 weeks.",
+        "keepFresh": "Cut off the tops: they pull moisture from the root."
+      },
+      "ketchup": {
+        "where": "Door.",
+        "howLong": "Opened: 1–3 months.",
+        "keepFresh": "Wipe the neck so no residue builds up."
+      },
+      "juice": {
+        "where": "Door or middle shelf.",
+        "howLong": "Opened: 3–5 days.",
+        "keepFresh": "Put it back in the cold right after opening."
+      },
+      "chicken": {
+        "where": "Freezer. Thawed meat goes on the lowest fridge shelf.",
+        "howLong": "Raw in the fridge: 1–2 days. In the freezer: up to 9 months.",
+        "keepFresh": "Thaw in the fridge, not on the counter."
+      },
+      "dumplings": {
+        "where": "Freezer, top drawer.",
+        "howLong": "3–6 months.",
+        "keepFresh": "Do not refreeze: keep them in a sealed bag."
+      },
+      "berries": {
+        "where": "Freezer, lower drawer.",
+        "howLong": "8–12 months.",
+        "keepFresh": "Freeze in a thin layer on a tray, then bag them: no clumps."
+      },
+      "fish": {
+        "where": "Freezer, lower drawer.",
+        "howLong": "Fatty: 2–3 months. Lean: up to 6.",
+        "keepFresh": "Pack tightly, without air."
+      },
+      "yogurt": {
+        "where": "Middle shelf.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–4 days.",
+        "keepFresh": "Close the lid right after using a spoon."
+      }
+    },
+    "categories": {
+      "dairy": {
+        "where": "Middle shelf, not the door.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–5 days.",
+        "keepFresh": "Close tightly: dairy absorbs smells."
+      },
+      "meat": {
+        "where": "Lowest shelf or the freezer.",
+        "howLong": "Raw in the fridge: 1–2 days. In the freezer: 3–9 months.",
+        "keepFresh": "Keep it in a closed container, away from cooked food."
+      },
+      "vegetables": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "3–14 days depending on the vegetable.",
+        "keepFresh": "Do not wash before storing: moisture speeds up spoilage."
+      },
+      "fruits": {
+        "where": "Lower shelf, in the fruit drawer.",
+        "howLong": "3–10 days.",
+        "keepFresh": "Keep away from vegetables: ripe fruit speeds up their spoilage."
+      },
+      "bakery": {
+        "where": "Top shelf or a bread box.",
+        "howLong": "2–5 days.",
+        "keepFresh": "Wrap in a bag or towel so it does not go stale."
+      },
+      "drinks": {
+        "where": "Door.",
+        "howLong": "Opened: 3–7 days.",
+        "keepFresh": "Screw the cap on tightly."
+      },
+      "grocery": {
+        "where": "Door or top shelf.",
+        "howLong": "Opened: up to a few months.",
+        "keepFresh": "Keep it closed and dry."
+      },
+      "frozen": {
+        "where": "Freezer.",
+        "howLong": "3–6 months.",
+        "keepFresh": "Do not refreeze after thawing."
+      },
+      "ready": {
+        "where": "Top shelf.",
+        "howLong": "2–3 days.",
+        "keepFresh": "Cool and cover within 2 hours of cooking."
+      },
+      "other": {
+        "where": "Middle shelf.",
+        "howLong": "Check the date on the package.",
+        "keepFresh": "Keep it closed."
+      }
+    }
+  },
+  "manual": {
+    "title": "New item",
+    "editTitle": "Edit item",
+    "namePlaceholder": "e.g. yogurt",
+    "category": "Category",
+    "pickDate": "Pick a date",
+    "datePlaceholder": "DD.MM.YYYY",
+    "checkDate": "Check the date",
+    "nameRequired": "Enter the item name",
+    "dateRequired": "Pick the expiry date",
+    "fromHistory": "from history",
+    "saveFailed": "Could not save",
+    "done": "Done"
+  },
+  "reminders": {
+    "channel": "Expiry dates",
+    "single": {
+      "today": "Today is the last day for {{name}}",
+      "tomorrow": "{{name}} expires tomorrow",
+      "inDays_one": "{{name}} expires in {{count}} day — check recipes",
+      "inDays_other": "{{name}} expires in {{count}} days — check recipes"
+    },
+    "digest": {
+      "today": "Last day today: {{list}}",
+      "tomorrow": "Expiring tomorrow: {{list}}",
+      "inDays_one": "Expiring in {{count}} day: {{list}}",
+      "inDays_other": "Expiring in {{count}} days: {{list}}",
+      "mixed": "Expiring soon: {{list}}"
+    },
+    "listTwo": "{{a}} and {{b}}",
+    "listMore": "{{list}} and {{count}} more",
+    "prompt": {
+      "title": "Remind you before {{name}} goes bad?",
+      "text": "We will send a notification at {{time}} while the product can still be used.",
+      "accept": "Remind me",
+      "later": "Not now"
+    },
+    "enabled": "Reminders are on",
+    "blocked": "Notifications are turned off in phone settings",
+    "openSettings": "Open settings"
+  },
+  "recipe": {
+    "back": "Back",
+    "notFound": "Recipe not found",
+    "servings_one": "{{count}} serving",
+    "servings_other": "{{count}} servings",
+    "ingredients": "Ingredients",
+    "have": "In the fridge",
+    "pantry": "Pantry staples",
+    "missing": "Missing",
+    "steps": "Steps",
+    "cooked": "I cooked it",
+    "cookedTitle": "What did you use?",
+    "cookedHint": "Checked items will leave the fridge",
+    "cookedConfirm": "Done",
+    "cancel": "Cancel",
+    "nothingToMark": "None of this recipe's items are left at home",
+    "cookedToast_one": "Enjoy! Used {{count}} item",
+    "cookedToast_other": "Enjoy! Used {{count}} items",
+    "addMissing": "Add missing items to the shopping list",
+    "addedToList_one": "Added to the shopping list: {{count}} item",
+    "addedToList_other": "Added to the shopping list: {{count}} items",
+    "alreadyInList": "All missing items are already on the list",
+    "openList": "Shopping list"
+  },
+  "shopping": {
+    "title": "Shopping list",
+    "back": "Back",
+    "placeholder": "What to buy?",
+    "add": "Add item",
+    "remove": "Remove",
+    "empty": "Your shopping list is empty",
+    "emptyHint": "Add an item by hand or the missing ingredients from a recipe page",
+    "bought_one": "Bought: {{count}}",
+    "bought_other": "Bought: {{count}}",
+    "clearDone": "Clear bought items",
+    "edit": "Edit",
+    "editTitle": "Edit item",
+    "name": "Name",
+    "note": "How much to buy",
+    "notePlaceholder": "E.g. 2 l, 500 g, a dozen",
+    "save": "Save",
+    "delete": "Delete",
+    "removed": "Removed: {{name}}",
+    "addedBy": "Added by {{name}}"
+  },
+  "auth": {
+    "back": "Back",
+    "loginTitle": "Sign in",
+    "registerTitle": "Sign up",
+    "why": "An account keeps your food on the server and unlocks shared fridges with friends. Without one, everything works on this phone anonymously.",
+    "login": "Sign in",
+    "register": "Sign up",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "submitLogin": "Sign in",
+    "submitRegister": "Create account",
+    "or": "or",
+    "google": "Continue with Google",
+    "welcome": "Signed in — syncing your data",
+    "cta": "Sign in or sign up",
+    "finishing": "Finishing sign-in…",
+    "confirmTitle": "Confirm your email",
+    "confirmText": "We sent a link to {{email}}. Open it, then sign in.",
+    "confirmDone": "Got it",
+    "errors": {
+      "invalid": "Wrong email or password",
+      "exists": "An account with this email exists — sign in",
+      "weak": "Password is too weak",
+      "unconfirmed": "Confirm your email first",
+      "network": "No connection to the server",
+      "unavailable": "Server is not configured",
+      "cancelled": "Sign-in cancelled",
+      "unknown": "Could not sign in. Try again",
+      "email": "Enter a valid email",
+      "password": "Password must be at least {{min}} characters",
+      "name": "Enter your name"
+    }
+  },
+  "account": {
+    "title": "Account",
+    "name": "Name friends see",
+    "save": "Save",
+    "syncNow": "Sync now",
+    "signOut": "Sign out",
+    "signedOut": "Signed out",
+    "nameSaved": "Name saved",
+    "nameError": "Could not save name",
+    "syncing": "Syncing…",
+    "syncError": "Sync failed — will retry later",
+    "syncedAt": "Synced at {{time}}",
+    "notSynced": "Not synced yet"
+  },
+  "fridges": {
+    "personalName": "My fridge",
+    "title": "Fridges",
+    "personal": "Personal",
+    "shared": "Shared",
+    "manage": "Manage",
+    "new": "Shared",
+    "join": "Join",
+    "create": "Create",
+    "cancel": "Cancel",
+    "namePlaceholder": "Name, e.g. “Dorm 305”",
+    "created": "Created “{{name}}” — invite friends",
+    "needAccount": "Sign in to create a shared fridge or join friends.",
+    "back": "Back",
+    "notFound": "Fridge not found",
+    "rename": "Rename",
+    "renamed": "Renamed",
+    "invite": "Invite friends",
+    "inviteHint": "A friend scans the QR or enters the code under “Join”. The code is valid for 7 days.",
+    "inviteOffline": "Invite code needs an internet connection",
+    "share": "Share",
+    "shareMessage": "Join the “{{name}}” fridge in FreeFridgie! Code: {{code}}\n{{link}}",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "you": "(you)",
+    "owner": "Owner",
+    "leave": "Leave",
+    "leaveTitle": "Leave “{{name}}”?",
+    "leaveText": "Food stays with the other members. You can only come back with a new invite.",
+    "left": "You left “{{name}}”",
+    "joinTitle": "Join a fridge",
+    "joinHint": "Enter the 6-character code from a friend or scan their QR.",
+    "codePlaceholder": "Code, e.g. AB3K7Q",
+    "scan": "Scan QR",
+    "scanStop": "Close camera",
+    "joinButton": "Join",
+    "joined": "You joined the shared fridge!",
+    "cameraBlocked": "No camera access",
+    "errors": {
+      "offline": "No connection to the server",
+      "account": "An account is required",
+      "invalid_code": "The code is invalid or expired",
+      "bad_name": "Enter a name",
+      "unknown": "Something went wrong. Try again"
+    },
+    "layout": "Shelves",
+    "shelves": "Fridge shelves",
+    "door": "Door shelves",
+    "drawers": "Freezer drawers",
+    "layoutHint": "All members see this layout. Food from a removed shelf shows on the nearest one.",
+    "settings": "Fridge settings"
+  }
+}

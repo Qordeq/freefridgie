@@ -1,0 +1,21 @@
+# Список покупок із Профілю: додати, відмітити, очистити куплене.
+appId: com.freefridgie.app
+name: Shopping list
+---
+- runFlow: _start.yaml
+- tapOn: Профіль
+- tapOn:
+    id: settings-shopping
+- assertVisible: Список покупок порожній
+- tapOn:
+    id: shopping-input
+- inputText: Bread
+- tapOn:
+    id: shopping-add
+- assertVisible: Bread
+- tapOn:
+    id: shopping-item-Bread
+- assertVisible: "Куплено: 1"
+- tapOn:
+    id: shopping-clear
+- assertVisible: Список покупок порожній
