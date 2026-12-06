@@ -2,7 +2,14 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -45,19 +52,20 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const routes = state.routes.filter((r): r is typeof r & { name: TabKey } => r.name in TABS);
   const activeName = state.routes[state.index]?.name;
 
-  // Ширини колонок як у CSS-сітці дизайну (див. gridColumns).
-  const [barW, setBarW] = useState(0);
+  // Ширина панелі — від ширини екрана, а не з onLayout: на Android (Fabric) onLayout тут не приходив,
+  // і без ширини всі кнопки злипалися в лівому куті.
+  const { width: screenW } = useWindowDimensions();
+  const outerW = Math.max(0, screenW - 2 * space.barInset);
+  const innerW = Math.max(0, outerW - 2 * BAR_PADDING - 2 * BAR_BORDER);
+  // Ширини колонок як у CSS-сітці дизайну (див. gridColumns); поки підписи не виміряні — порівну.
   const [labelW, setLabelW] = useState<Partial<Record<TabKey, number>>>({});
   const measured = ORDER.every((k) => k === 'fab' || labelW[k] != null);
-  const cols =
-    barW > 0 && measured
-      ? gridColumns(
-          barW,
-          ORDER.map((k) => (k === 'fab' ? size.fab : (labelW[k] ?? 0) + 2 * TB_PADDING)),
-        )
-      : null;
-  const colStyle = (i: number) =>
-    cols ? { width: cols[i], flexGrow: 0, flexShrink: 0, flexBasis: 'auto' as const } : null;
+  const cols = gridColumns(
+    innerW,
+    ORDER.map((k) => (k === 'fab' ? size.fab : measured ? (labelW[k] ?? 0) + 2 * TB_PADDING : 0)),
+  );
+  // Лише width, без flex: на Android Yoga з flex:1 бере flexBasis 0 замість width → колонки нульової ширини.
+  const colStyle = (i: number) => ({ width: cols[i] });
 
   const cell = (name: TabKey, i: number) => {
     const route = routes.find((r) => r.name === name);
@@ -80,8 +88,11 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
     <Glass
       blur
       background={colors.bar}
-      style={[styles.bar, { bottom: space.barInset + insets.bottom, borderRadius: radius.bar }]}>
-      <View style={styles.row} onLayout={(e) => setBarW(e.nativeEvent.layout.width)}>
+      style={[
+        styles.bar,
+        { width: outerW, bottom: space.barInset + insets.bottom, borderRadius: radius.bar },
+      ]}>
+      <View style={styles.row}>
         {ORDER.map((k, i) =>
           k === 'fab' ? (
             <View key="fab" style={[styles.cell, colStyle(i)]}>
@@ -115,6 +126,10 @@ export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
 const ORDER: (TabKey | 'fab')[] = ['index', 'recipes', 'fab', 'alerts', 'settings'];
 /** UA-відступ <button> (padding: 1px 6px), що входить у min-content колонки. */
 const TB_PADDING = 6;
+/** .bar { padding: 0 6px } */
+const BAR_PADDING = 6;
+/** Рамка .gl (1px). */
+const BAR_BORDER = 1;
 
 function TabButton({
   icon,
@@ -245,15 +260,14 @@ const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
     left: space.barInset,
-    right: space.barInset,
     height: size.bar,
-    paddingHorizontal: 6,
+    paddingHorizontal: BAR_PADDING,
     overflow: 'visible',
   },
   row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   measure: { position: 'absolute', left: 0, top: 0, opacity: 0, flexDirection: 'row' },
   measureText: { position: 'absolute' },
-  cell: { flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center' },
+  cell: { height: '100%', alignItems: 'center', justifyContent: 'center' },
   tb: { gap: 4 },
   pressed: { transform: [{ scale: 0.93 }] },
   iconWrap: { height: size.tabIcon, position: 'relative' },
