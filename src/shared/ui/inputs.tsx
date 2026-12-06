@@ -40,8 +40,15 @@ export function SearchField({
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={styles.wrap}>
-      <View style={styles.icon} pointerEvents="none">
+    // Іконка й поле — поруч у рядку, а не іконка поверх поля: на Android відступ TextInput
+    // ігнорується, і плейсхолдер залазив під іконку.
+    <View
+      style={[
+        styles.srch,
+        { borderColor: focused ? colors.ac : colors.ln, backgroundColor: colors.sf },
+        focused && { boxShadow: `0 0 14px ${colors.glow}` },
+      ]}>
+      <View pointerEvents="none">
         <Icon name={icon} color={colors.tm} />
       </View>
       <TextInput
@@ -63,11 +70,7 @@ export function SearchField({
         returnKeyType={onSubmit ? 'done' : 'search'}
         onSubmitEditing={onSubmit ? (e) => onSubmit(e.nativeEvent.text) : undefined}
         submitBehavior={onSubmit ? 'submit' : undefined}
-        style={[
-          styles.srch,
-          { borderColor: focused ? colors.ac : colors.ln, backgroundColor: colors.sf, color: colors.t },
-          focused && { boxShadow: `0 0 14px ${colors.glow}` },
-        ]}
+        style={[styles.input, { color: colors.t }]}
       />
     </View>
   );
@@ -110,14 +113,20 @@ export function FilterChips<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'relative' },
-  icon: { position: 'absolute', left: 14, top: 12, zIndex: 1 },
   srch: {
     height: size.search,
     borderRadius: radius.search,
     borderWidth: 1,
-    paddingLeft: 46,
+    paddingLeft: 14,
     paddingRight: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  input: {
+    flex: 1,
+    alignSelf: 'stretch',
+    padding: 0,
     fontFamily: fonts.semibold,
     fontSize: fontSize.search,
   },
