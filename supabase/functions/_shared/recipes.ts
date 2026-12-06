@@ -67,7 +67,7 @@ export function parseRecipesInput(body: unknown): RecipesInput {
 }
 
 export function recipesPrompt(input: RecipesInput): string {
-  return `Ти помічник студента, який хоче не викидати їжу. Запропонуй до 4 простих страв із продуктів користувача.
+  return `Ти помічник студента, який хоче не викидати їжу. Запропонуй 3–4 різні прості страви з продуктів користувача.
 
 Правила:
 - ПРІОРИТЕТ: продукти з найменшим daysLeft. Кожна страва має використати хоча б один продукт з daysLeft <= 3, якщо такі є.

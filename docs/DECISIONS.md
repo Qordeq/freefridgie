@@ -40,3 +40,8 @@
 - backdrop-filter → expo-blur (без saturate).
 - Кольорові glow-тіні → `boxShadow` (New Architecture).
 - HTML5 drag&drop → long-press drag.
+
+## Бекенд: моделі Gemini (2026-12-06)
+- `gemini-2.5-flash` і `gemini-2.5-flash-lite` (SPEC §8.2) для нових ключів недоступні (404) →
+  обидві функції на `gemini-3.5-flash-lite` (`supabase/.env`, запасне значення в `_shared/gemini.ts`).
+- Промпт рецептів: «до 4» → «3–4 різні прості страви» (lite-модель на «до 4» повертала одну); схема `minItems: 3`, `maxItems: 4` (самого промпту lite-моделі замало).

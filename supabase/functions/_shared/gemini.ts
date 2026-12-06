@@ -15,7 +15,7 @@ function ai(): GoogleGenAI {
   return client;
 }
 
-const scanModel = () => Deno.env.get('GEMINI_SCAN_MODEL') ?? 'gemini-2.5-flash';
+const scanModel = () => Deno.env.get('GEMINI_SCAN_MODEL') ?? 'gemini-3.5-flash-lite';
 
 /** Запит A: фото → дата придатності (+ назва, категорія, цифри штрихкоду). */
 export async function photoRequest(
@@ -72,7 +72,7 @@ export async function webRequest(barcode: string): Promise<NameHit | null> {
   return parsed?.name ? { name: parsed.name, category: parsed.category } : null;
 }
 
-const recipesModel = () => Deno.env.get('GEMINI_RECIPES_MODEL') ?? 'gemini-2.5-flash-lite';
+const recipesModel = () => Deno.env.get('GEMINI_RECIPES_MODEL') ?? 'gemini-3.5-flash-lite';
 
 /** Рецепти (SPEC §8.5): JSON-схема відповіді. Повертає сирий масив — перевіряє validateRecipes. */
 export async function recipesRequest(prompt: string): Promise<unknown[]> {
@@ -86,6 +86,8 @@ export async function recipesRequest(prompt: string): Promise<unknown[]> {
         properties: {
           recipes: {
             type: Type.ARRAY,
+            minItems: '3',
+            maxItems: '4',
             items: {
               type: Type.OBJECT,
               properties: {
