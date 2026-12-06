@@ -15,6 +15,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NotificationsHost } from '@/features/notifications';
 import { useSettingsStore } from '@/features/settings';
 import { useDatabase } from '@/services/db';
+import { QueryProvider } from '@/services/query/QueryProvider';
 import { useSupabaseSession } from '@/services/supabase/client';
 import { i18n, initI18n } from '@/shared/i18n';
 import { space, ThemeProvider } from '@/shared/theme';
@@ -58,33 +59,40 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <ThemeProvider name={themeName}>
-          <NavThemeProvider value={navTheme}>
-            <AppBackground />
-            {database.error ? (
-              <View style={styles.fatal}>
-                <ErrorState title={i18n.t('app.dbError')} />
-              </View>
-            ) : (
-              <>
-                <Stack
-                  screenOptions={{ headerShown: false, contentStyle: styles.transparent, animation: 'fade' }}>
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="onboarding" />
-                  <Stack.Screen
-                    name="add"
-                    options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-                  />
-                  <Stack.Screen name="product/[id]" />
-                  <Stack.Screen name="product/edit/[id]" />
-                </Stack>
-                <NotificationsHost />
-              </>
-            )}
-            <ToastHost />
-            <StatusBar style={isLight ? 'dark' : 'light'} />
-          </NavThemeProvider>
-        </ThemeProvider>
+        <QueryProvider>
+          <ThemeProvider name={themeName}>
+            <NavThemeProvider value={navTheme}>
+              <AppBackground />
+              {database.error ? (
+                <View style={styles.fatal}>
+                  <ErrorState title={i18n.t('app.dbError')} />
+                </View>
+              ) : (
+                <>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: styles.transparent,
+                      animation: 'fade',
+                    }}>
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="onboarding" />
+                    <Stack.Screen
+                      name="add"
+                      options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+                    />
+                    <Stack.Screen name="product/[id]" />
+                    <Stack.Screen name="product/edit/[id]" />
+                    <Stack.Screen name="recipe/[id]" />
+                  </Stack>
+                  <NotificationsHost />
+                </>
+              )}
+              <ToastHost />
+              <StatusBar style={isLight ? 'dark' : 'light'} />
+            </NavThemeProvider>
+          </ThemeProvider>
+        </QueryProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

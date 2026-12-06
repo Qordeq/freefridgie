@@ -152,7 +152,28 @@
       "vegetarian": "Vegetarian",
       "mine": "From my items"
     },
-    "needMore": "Add more products to get recipes"
+    "needMore": "Add more products to get recipes",
+    "saves": "Saves: {{name}} ({{when}})",
+    "when": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
+    },
+    "loading": "Picking recipes",
+    "saved": "Saved recipes",
+    "offline": "No connection",
+    "offlineHint": "Recipes will appear once you are online",
+    "retry": "Retry",
+    "failed": "Couldn't pick recipes",
+    "limit": "Today's recipe limit is used up. Try again tomorrow",
+    "unavailable": "Recipes are not available yet",
+    "unavailableHint": "The recipe server is not connected yet",
+    "addProducts": "Add a product",
+    "more": "Other options",
+    "moreLoading": "Looking for other options",
+    "noMore": "No other options found",
+    "none": "Couldn't make a dish from these items"
   },
   "alerts": {
     "title": "Alerts",
@@ -383,5 +404,24 @@
     "enabled": "Reminders are on",
     "blocked": "Notifications are turned off in phone settings",
     "openSettings": "Open settings"
+  },
+  "recipe": {
+    "back": "Back",
+    "notFound": "Recipe not found",
+    "servings_one": "{{count}} serving",
+    "servings_other": "{{count}} servings",
+    "ingredients": "Ingredients",
+    "have": "In the fridge",
+    "pantry": "Pantry staples",
+    "missing": "Missing",
+    "steps": "Steps",
+    "cooked": "I cooked it",
+    "cookedTitle": "What did you use?",
+    "cookedHint": "Checked items will leave the fridge",
+    "cookedConfirm": "Done",
+    "cancel": "Cancel",
+    "nothingToMark": "None of this recipe's items are left at home",
+    "cookedToast_one": "Enjoy! Used {{count}} item",
+    "cookedToast_other": "Enjoy! Used {{count}} items"
   }
 }

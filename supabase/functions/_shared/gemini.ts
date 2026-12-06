@@ -71,3 +71,57 @@ export async function webRequest(barcode: string): Promise<NameHit | null> {
   const parsed = parseWebAnswer(res.text);
   return parsed?.name ? { name: parsed.name, category: parsed.category } : null;
 }
+
+const recipesModel = () => Deno.env.get('GEMINI_RECIPES_MODEL') ?? 'gemini-2.5-flash-lite';
+
+/** Рецепти (SPEC §8.5): JSON-схема відповіді. Повертає сирий масив — перевіряє validateRecipes. */
+export async function recipesRequest(prompt: string): Promise<unknown[]> {
+  const res = await ai().models.generateContent({
+    model: recipesModel(),
+    contents: prompt,
+    config: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          recipes: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                title: { type: Type.STRING },
+                usesProductIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+                usesPantry: { type: Type.ARRAY, items: { type: Type.STRING } },
+                missing: { type: Type.ARRAY, items: { type: Type.STRING } },
+                timeMinutes: { type: Type.NUMBER },
+                servings: { type: Type.NUMBER },
+                steps: { type: Type.ARRAY, items: { type: Type.STRING } },
+                meal: { type: Type.STRING, enum: ['breakfast', 'lunch', 'dinner'] },
+                vegetarian: { type: Type.BOOLEAN },
+              },
+              required: [
+                'title',
+                'usesProductIds',
+                'usesPantry',
+                'missing',
+                'timeMinutes',
+                'servings',
+                'steps',
+                'meal',
+                'vegetarian',
+              ],
+            },
+          },
+        },
+        required: ['recipes'],
+      },
+      temperature: 0.4,
+    },
+  });
+  try {
+    const data = JSON.parse(res.text ?? '{}') as { recipes?: unknown };
+    return Array.isArray(data.recipes) ? data.recipes : [];
+  } catch {
+    return [];
+  }
+}
