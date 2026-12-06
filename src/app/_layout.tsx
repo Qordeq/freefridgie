@@ -84,6 +84,7 @@ export default function RootLayout() {
                     <Stack.Screen name="product/[id]" />
                     <Stack.Screen name="product/edit/[id]" />
                     <Stack.Screen name="recipe/[id]" />
+                    <Stack.Screen name="shopping" />
                   </Stack>
                   <NotificationsHost />
                 </>

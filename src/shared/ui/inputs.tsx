@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { fonts, fontSize, radius, size, useTheme } from '@/shared/theme';
 
 import { AppText } from './AppText';
-import { Icon } from './Icon';
+import { Icon, type IconName } from './Icon';
 
 /** .srch — поле пошуку 48px з іконкою зліва; у фокусі рамка --ac + світіння. */
 export function SearchField({
@@ -13,19 +13,25 @@ export function SearchField({
   placeholder,
   autoFocus,
   testID,
+  icon = 'search',
+  onSubmit,
 }: {
   value: string;
   onChangeText: (v: string) => void;
   placeholder: string;
   autoFocus?: boolean;
   testID?: string;
+  /** Іконка зліва (за замовчуванням пошук). */
+  icon?: IconName;
+  /** Enter на клавіатурі (поле додавання пункту). */
+  onSubmit?: (text: string) => void;
 }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
       <View style={styles.icon} pointerEvents="none">
-        <Icon name="search" color={colors.tm} />
+        <Icon name={icon} color={colors.tm} />
       </View>
       <TextInput
         testID={testID}
@@ -37,7 +43,9 @@ export function SearchField({
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        returnKeyType="search"
+        returnKeyType={onSubmit ? 'done' : 'search'}
+        onSubmitEditing={onSubmit ? (e) => onSubmit(e.nativeEvent.text) : undefined}
+        submitBehavior={onSubmit ? 'submit' : undefined}
         style={[
           styles.srch,
           { borderColor: focused ? colors.ac : colors.ln, backgroundColor: colors.sf, color: colors.t },

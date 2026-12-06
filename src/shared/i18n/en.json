@@ -206,7 +206,11 @@
     "hourHint": "Every day at this hour — about products that expire soon.",
     "hourDone": "Done",
     "earlier": "Earlier",
-    "later": "Later"
+    "later": "Later",
+    "shopping": "Shopping list",
+    "shoppingCount_one": "{{count}} item",
+    "shoppingCount_other": "{{count}} items",
+    "shoppingEmpty": "Empty"
   },
   "app": {
     "dbError": "Could not open the database. Restart the app."
@@ -422,6 +426,23 @@
     "cancel": "Cancel",
     "nothingToMark": "None of this recipe's items are left at home",
     "cookedToast_one": "Enjoy! Used {{count}} item",
-    "cookedToast_other": "Enjoy! Used {{count}} items"
+    "cookedToast_other": "Enjoy! Used {{count}} items",
+    "addMissing": "Add missing items to the shopping list",
+    "addedToList_one": "Added to the shopping list: {{count}} item",
+    "addedToList_other": "Added to the shopping list: {{count}} items",
+    "alreadyInList": "All missing items are already on the list",
+    "openList": "Shopping list"
+  },
+  "shopping": {
+    "title": "Shopping list",
+    "back": "Back",
+    "placeholder": "What to buy?",
+    "add": "Add item",
+    "remove": "Remove",
+    "empty": "Your shopping list is empty",
+    "emptyHint": "Add an item by hand or the missing ingredients from a recipe page",
+    "bought_one": "Bought: {{count}}",
+    "bought_other": "Bought: {{count}}",
+    "clearDone": "Clear bought items"
   }
 }

@@ -5,6 +5,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { getProductRepository, useActiveProducts } from '@/entities/product';
 import type { Recipe } from '@/entities/recipe';
+import { getShoppingRepository } from '@/features/shopping-list';
+import { featureFlags } from '@/shared/config';
 import { useToday } from '@/shared/lib';
 import { radius, useTheme } from '@/shared/theme';
 import {
@@ -67,6 +69,12 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
     goBack();
   };
 
+  // «Додати відсутнє до списку покупок» (SPEC §10.3): без дублікатів уже некуплених пунктів.
+  const addMissing = () => {
+    const n = getShoppingRepository().addMany(missing.map((m) => m.name));
+    toast(n > 0 ? t('recipe.addedToList', { count: n }) : t('recipe.alreadyInList'), { icon: 'cart' });
+  };
+
   return (
     <Screen noBar bottom={20} gap={10} testID="recipe-screen">
       <HeaderRow>
@@ -112,11 +120,26 @@ function RecipeDetail({ recipe }: { recipe: Recipe }) {
             </Group>
           ) : null}
           {missing.length > 0 ? (
-            <Group label={t('recipe.missing')}>
-              {missing.map((g) => (
-                <Chip key={g.key} tone="py" icon={g.glyph} label={g.name} trailingIcon="plus" />
-              ))}
-            </Group>
+            <>
+              <Group label={t('recipe.missing')}>
+                {missing.map((g) => (
+                  <Chip key={g.key} tone="py" icon={g.glyph} label={g.name} trailingIcon="plus" />
+                ))}
+              </Group>
+              {featureFlags.shoppingList ? (
+                <View style={styles.btns}>
+                  <Button
+                    ghost
+                    icon="cart"
+                    height={46}
+                    textSize={14}
+                    label={t('recipe.addMissing')}
+                    onPress={addMissing}
+                    testID="recipe-add-missing"
+                  />
+                </View>
+              ) : null}
+            </>
           ) : null}
         </Glass>
 

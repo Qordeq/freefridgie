@@ -210,7 +210,13 @@
     "hourHint": "Щодня о цій годині — про продукти, що скоро зіпсуються.",
     "hourDone": "Готово",
     "earlier": "Раніше",
-    "later": "Пізніше"
+    "later": "Пізніше",
+    "shopping": "Список покупок",
+    "shoppingCount_one": "{{count}} пункт",
+    "shoppingCount_few": "{{count}} пункти",
+    "shoppingCount_many": "{{count}} пунктів",
+    "shoppingCount_other": "{{count}} пункту",
+    "shoppingEmpty": "Порожньо"
   },
   "app": {
     "dbError": "Не вдалося відкрити базу даних. Перезапустіть застосунок."
@@ -434,6 +440,27 @@
     "cookedToast_one": "Смачного! Використано {{count}} продукт",
     "cookedToast_few": "Смачного! Використано {{count}} продукти",
     "cookedToast_many": "Смачного! Використано {{count}} продуктів",
-    "cookedToast_other": "Смачного! Використано {{count}} продукту"
+    "cookedToast_other": "Смачного! Використано {{count}} продукту",
+    "addMissing": "Додати відсутнє до списку покупок",
+    "addedToList_one": "Додано до списку покупок: {{count}} пункт",
+    "addedToList_few": "Додано до списку покупок: {{count}} пункти",
+    "addedToList_many": "Додано до списку покупок: {{count}} пунктів",
+    "addedToList_other": "Додано до списку покупок: {{count}} пункту",
+    "alreadyInList": "Усе відсутнє вже в списку покупок",
+    "openList": "Список покупок"
+  },
+  "shopping": {
+    "title": "Список покупок",
+    "back": "Назад",
+    "placeholder": "Що купити?",
+    "add": "Додати пункт",
+    "remove": "Видалити",
+    "empty": "Список покупок порожній",
+    "emptyHint": "Додайте пункт вручну або відсутні інгредієнти зі сторінки рецепта",
+    "bought_one": "Куплено: {{count}}",
+    "bought_few": "Куплено: {{count}}",
+    "bought_many": "Куплено: {{count}}",
+    "bought_other": "Куплено: {{count}}",
+    "clearDone": "Очистити куплене"
   }
 }

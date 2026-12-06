@@ -1,15 +1,19 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useShoppingItems } from '@/features/shopping-list';
 import { openAppSettings, requestNotificationPermission } from '@/services/permissions/permissions';
 import { useNotificationPermission } from '@/services/permissions/useNotificationPermission';
 
+import { featureFlags } from '@/shared/config';
 import type { Language } from '@/shared/i18n';
 import { fontSize, radius, themeOrder, themeSwatches, useTheme, type ThemeName } from '@/shared/theme';
 import {
   AppText,
   FieldRow,
+  Icon,
   ScreenTitle,
   Screen,
   SectionHeader,
@@ -69,6 +73,8 @@ export function SettingsScreen() {
             <AppText variant="muted">{t('settings.anonymous')}</AppText>
           </View>
         </FieldRow>
+
+        {featureFlags.shoppingList ? <ShoppingRow /> : null}
 
         <View style={styles.sectionGap}>
           <SectionHeader>{t('settings.theme')}</SectionHeader>
@@ -139,6 +145,31 @@ export function SettingsScreen() {
   );
 }
 
+/** Вхід у список покупок (рішення 16) — доповнення в стилі рядка .fld. */
+function ShoppingRow() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { items } = useShoppingItems();
+  const open = items.filter((i) => !i.done).length;
+  const hint = open > 0 ? t('settings.shoppingCount', { count: open }) : t('settings.shoppingEmpty');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${t('settings.shopping')}. ${hint}`}
+      onPress={() => router.push('/shopping')}
+      testID="settings-shopping">
+      <FieldRow>
+        <Tile icon="cart" />
+        <View style={styles.flex}>
+          <AppText weight="bold">{t('settings.shopping')}</AppText>
+          <AppText variant="muted">{hint}</AppText>
+        </View>
+        <Icon name="back" color={colors.tm} style={styles.chevron} />
+      </FieldRow>
+    </Pressable>
+  );
+}
+
 /** .th button — кнопка теми 64px з кружечком-зразком. */
 function ThemeButton({ name, on, onPress }: { name: ThemeName; on: boolean; onPress: () => void }) {
   const { t } = useTranslation();
@@ -178,6 +209,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   pressRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
   sectionGap: { marginTop: 4 },
+  chevron: { transform: [{ rotate: '180deg' }] },
   themes: { flexDirection: 'row', gap: 10 },
   themeBtn: {
     flex: 1,

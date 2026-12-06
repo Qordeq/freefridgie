@@ -1,0 +1,162 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import { useTheme } from '@/shared/theme';
+import {
+  AppText,
+  Button,
+  EmptyState,
+  Glass,
+  HeaderRow,
+  HeaderSpacer,
+  Icon,
+  IconButton,
+  PressableScale,
+  Screen,
+  ScreenTitle,
+  SearchField,
+  SectionHeader,
+} from '@/shared/ui';
+
+import { useShoppingItems } from '../hooks/useShoppingItems';
+import type { ShoppingItem } from '../model/createShoppingRepository';
+import { getShoppingRepository } from '../model/shoppingRepository';
+
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/settings'));
+
+/**
+ * Список покупок (SPEC §6, рішення 16) — доповнення в стилі дизайну:
+ * пункти з чекбоксами, додавання вручну, відсутні інгредієнти з рецептів.
+ */
+export function ShoppingScreen() {
+  const { t } = useTranslation();
+  const { items, loaded } = useShoppingItems();
+  const [name, setName] = useState('');
+  const repo = getShoppingRepository();
+
+  // Текст із події Enter: стан поля може ще не встигнути оновитися.
+  const add = (text: string = name) => {
+    if (repo.add(text)) setName('');
+  };
+  const open = items.filter((i) => !i.done);
+  const done = items.filter((i) => i.done);
+
+  return (
+    <Screen noBar bottom={20} testID="shopping-screen">
+      <HeaderRow>
+        <IconButton icon="back" label={t('shopping.back')} onPress={goBack} testID="shopping-back" />
+        <HeaderSpacer />
+      </HeaderRow>
+      <ScreenTitle icon="cart" title={t('shopping.title')} />
+      <View style={styles.addRow}>
+        <View style={styles.flex}>
+          <SearchField
+            value={name}
+            onChangeText={setName}
+            placeholder={t('shopping.placeholder')}
+            icon="plus"
+            onSubmit={add}
+            testID="shopping-input"
+          />
+        </View>
+        <IconButton icon="plus" label={t('shopping.add')} onPress={() => add()} testID="shopping-add" />
+      </View>
+
+      {loaded && items.length === 0 ? (
+        <EmptyState icon="cart" title={t('shopping.empty')} text={t('shopping.emptyHint')} />
+      ) : (
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          {open.map((i) => (
+            <Row key={i.id} item={i} />
+          ))}
+          {done.length > 0 ? (
+            <>
+              <View style={styles.doneHead}>
+                <SectionHeader icon="check">{t('shopping.bought', { count: done.length })}</SectionHeader>
+              </View>
+              {done.map((i) => (
+                <Row key={i.id} item={i} />
+              ))}
+              <View style={styles.btns}>
+                <Button
+                  ghost
+                  icon="trash"
+                  height={48}
+                  textSize={15}
+                  label={t('shopping.clearDone')}
+                  onPress={() => repo.clearDone()}
+                  testID="shopping-clear"
+                />
+              </View>
+            </>
+          ) : null}
+        </ScrollView>
+      )}
+    </Screen>
+  );
+}
+
+function Row({ item }: { item: ShoppingItem }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const repo = getShoppingRepository();
+  return (
+    <Glass style={styles.row}>
+      <PressableScale
+        onPress={() => repo.setDone(item.id, !item.done)}
+        accessibilityRole="checkbox"
+        accessibilityLabel={item.name}
+        scaleTo={0.97}
+        style={styles.check}
+        testID={`shopping-item-${item.name}`}>
+        <View
+          style={[
+            styles.box,
+            item.done ? { backgroundColor: colors.ac, borderColor: colors.ac } : { borderColor: colors.ln },
+          ]}>
+          {item.done ? <Icon name="check" size={16} color={colors.bg} /> : null}
+        </View>
+        <AppText
+          weight="bold"
+          color={item.done ? colors.tm : colors.t}
+          style={[styles.flex, item.done && styles.strike]}>
+          {item.name}
+        </AppText>
+      </PressableScale>
+      <PressableScale
+        onPress={() => repo.remove(item.id)}
+        accessibilityLabel={`${t('shopping.remove')}: ${item.name}`}
+        hitSlop={8}
+        style={styles.remove}
+        testID={`shopping-remove-${item.name}`}>
+        <Icon name="x" size={20} color={colors.tm} />
+      </PressableScale>
+    </Glass>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  list: { gap: 8, paddingBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 8, minHeight: 56 },
+  check: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  box: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  strike: { textDecorationLine: 'line-through' },
+  remove: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  doneHead: { marginTop: 6 },
+  btns: { flexDirection: 'row' },
+});

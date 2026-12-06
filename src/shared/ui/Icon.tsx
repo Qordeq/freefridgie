@@ -3,7 +3,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 /**
- * Усі 35 SVG-символів з дизайну (<symbol id="i-…">): viewBox 0 0 24 24,
+ * Усі 35 SVG-символів з дизайну (+ cart — доповнення) (<symbol id="i-…">): viewBox 0 0 24 24,
  * stroke = currentColor, stroke-width 1.8, round caps/joins, без заливки.
  */
 const GLYPHS = {
@@ -157,6 +157,14 @@ const GLYPHS = {
     <>
       <Circle cx={11} cy={11} r={6.5} />
       <Path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  /** Доповнення (немає в дизайні): кошик для списку покупок, у тому ж стилі. */
+  cart: (
+    <>
+      <Path d="M3 4h2.2l2.3 10.5h10.3L20 7.5H6.3" />
+      <Circle cx={9.5} cy={19} r={1.4} />
+      <Circle cx={16.5} cy={19} r={1.4} />
     </>
   ),
 } satisfies Record<string, ReactElement>;
