@@ -18,8 +18,11 @@ export const CATEGORIES = [
 /** Зона холодильника (DECISIONS Q3). */
 export const ZONES = ['fridge', 'freezer'] as const;
 
-/** Полиці з дизайну (SH у прототипі): 4 у холодильнику, 2 шухляди в морозилці. */
-export const SHELVES = ['top', 'mid', 'low', 'door', 'ftop', 'flow'] as const;
+/**
+ * Полиці з дизайну (SH у прототипі): 4 у холодильнику, 2 шухляди в морозилці.
+ * mid2 / mid3 / fmid — додаткові, якщо в холодильнику більше полиць чи шухляд (розкладка холодильника).
+ */
+export const SHELVES = ['top', 'mid', 'low', 'door', 'ftop', 'flow', 'mid2', 'mid3', 'fmid'] as const;
 
 /** estimated — продукт без пакування (овочі, яйця): типовий термін зберігання від ШІ. */
 export const EXPIRY_KINDS = ['printed', 'calculated', 'month_only', 'estimated', 'manual'] as const;
@@ -52,6 +55,10 @@ export const fridges = sqliteTable('fridges', {
   /** Особистий холодильник ще не зареєстровано на сервері (створено офлайн). */
   pending: integer('pending', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').notNull(),
+  /** Розкладка полиць (JSON FridgeLayout); null — як у дизайні (3 полиці, дверцята, 2 шухляди). */
+  layout: text('layout'),
+  /** Розкладку змінено на телефоні, ще не надіслано на сервер. */
+  layoutDirty: integer('layout_dirty', { mode: 'boolean' }).notNull().default(false),
 });
 
 /** Учасники холодильників (імена для «Додав(ла): …» і екрана холодильника). */

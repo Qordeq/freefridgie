@@ -39,6 +39,15 @@ describe('catalog', () => {
     expect(defaultZone(milk)).toBe('fridge');
   });
 
+  it('найкраща полиця з урахуванням розкладки холодильника', () => {
+    const milk = productProfile('Молоко', 'dairy');
+    // Без середньої полиці — додаткова середня (mid2) як рівноцінна, інакше наступна з кращих.
+    expect(bestShelf(milk, 'fridge', ['top', 'mid2', 'low'])).toBe('mid2');
+    expect(bestShelf(milk, 'fridge', ['top', 'low'])).not.toBe('mid');
+    expect(bestShelf(milk, 'freezer', ['fmid'])).toBe('fmid');
+    expect(isGoodShelf(milk, 'mid2', false)).toBe(true);
+  });
+
   it('гарне місце: краща полиця або чужий продукт', () => {
     const milk = productProfile('Молоко', 'dairy');
     expect(isGoodShelf(milk, 'mid', false)).toBe(true);

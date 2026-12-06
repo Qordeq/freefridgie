@@ -46,10 +46,13 @@ export type ProductPatch = Partial<
   >
 >;
 
-/** Полиці кожної зони в порядку дизайну (ZONES у прототипі). */
+/**
+ * Усі можливі полиці кожної зони згори донизу. Які з них є в конкретному холодильнику,
+ * вирішує його розкладка (entities/fridge: shelvesForLayout).
+ */
 export const SHELVES_BY_ZONE: Record<Zone, readonly Shelf[]> = {
-  fridge: ['top', 'mid', 'low', 'door'],
-  freezer: ['ftop', 'flow'],
+  fridge: ['top', 'mid', 'mid2', 'mid3', 'low', 'door'],
+  freezer: ['ftop', 'fmid', 'flow'],
 };
 
 export function zoneOfShelf(shelf: Shelf): Zone {

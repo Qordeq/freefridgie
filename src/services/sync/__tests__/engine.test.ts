@@ -13,7 +13,14 @@ import type { RemoteFridge, RemoteRow, RemoteUser, SyncRemote, SyncTable } from 
 
 const MIGRATIONS = path.join(__dirname, '../../db/migrations');
 
-type ServerFridge = { id: string; name: string; isPersonal: boolean; ownerId: string; members: string[] };
+type ServerFridge = {
+  id: string;
+  name: string;
+  isPersonal: boolean;
+  ownerId: string;
+  members: string[];
+  layout?: unknown;
+};
 
 /** Мінімальна модель Supabase: холодильники, учасники, рядки з серверним updated_at. */
 function fakeServer() {
@@ -56,12 +63,18 @@ function fakeServer() {
           id: f.id,
           name: f.name,
           isPersonal: f.isPersonal,
+          layout: f.layout ?? null,
           members: f.members.map((u) => ({
             userId: u,
             role: u === f.ownerId ? ('owner' as const) : ('member' as const),
             displayName: state.names.get(u) ?? u,
           })),
         }));
+    },
+    async setLayout(fridgeId, layout) {
+      const f = state.fridges.get(fridgeId);
+      if (!f || !f.members.includes(state.user!.id)) throw new Error('not_member');
+      f.layout = layout;
     },
     async upsert(table, rows) {
       state.duringUpsert?.();
@@ -312,6 +325,28 @@ describe('sync engine', () => {
     await t.engine.sync();
     expect(t.product('tea')).toBeUndefined();
     expect(t.db.select().from(fridges).where(eq(fridges.id, 'shared')).get()).toBeUndefined();
+  });
+
+  it('розкладка полиць: локальна зміна йде на сервер, серверна — на телефон (якщо локальної немає)', async () => {
+    const t = setup();
+    t.server.state.user = { id: 'u1', isAnonymous: false };
+    await t.engine.sync();
+    const home = t.personal()!.id;
+    const local = () => t.db.select().from(fridges).where(eq(fridges.id, home)).get()!;
+
+    t.db
+      .update(fridges)
+      .set({ layout: JSON.stringify({ shelves: 4, door: false, drawers: 1 }), layoutDirty: true })
+      .where(eq(fridges.id, home))
+      .run();
+    await t.engine.sync();
+    expect(t.server.state.fridges.get(home)!.layout).toEqual({ shelves: 4, door: false, drawers: 1 });
+    expect(local().layoutDirty).toBe(false);
+
+    // Інший учасник змінив розкладку.
+    t.server.state.fridges.get(home)!.layout = { shelves: 2, door: true, drawers: 3 };
+    await t.engine.sync();
+    expect(JSON.parse(local().layout!)).toEqual({ shelves: 2, door: true, drawers: 3 });
   });
 
   it('паралельні виклики sync() не запускають два проходи одночасно', async () => {

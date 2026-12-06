@@ -6,7 +6,6 @@ import { ScrollView } from 'react-native-gesture-handler';
 
 import {
   getProductRepository,
-  SHELVES_BY_ZONE,
   useActiveProducts,
   useProductView,
   zoneOfShelf,
@@ -14,6 +13,7 @@ import {
   type Shelf,
   type Zone,
 } from '@/entities/product';
+import { fitShelf, useFridgeLayout, useShelves } from '@/entities/fridge';
 import { FridgeSwitcher } from '@/features/fridges';
 import { useToday } from '@/shared/lib';
 import { fontSize, size, space, useTheme } from '@/shared/theme';
@@ -54,6 +54,8 @@ export function InventoryScreen() {
   const { products, loaded } = useActiveProducts();
   const toView = useProductView();
   const { zone, setZone, newId, clearNew, showAdded } = useInventoryUi();
+  const layout = useFridgeLayout();
+  const zoneShelves = useShelves();
   const [searchOpen, setSearchOpen] = useState(false);
   const [foreignShelf, setForeignShelf] = useState<Shelf | null>(null);
   const mover = useMoveProduct();
@@ -98,7 +100,8 @@ export function InventoryScreen() {
     toast(t('product.added', { name: t('foreign.title') }));
   };
 
-  const shelves = SHELVES_BY_ZONE[zone];
+  // Полиці з розкладки відкритого холодильника; продукти з прибраних полиць — на найближчій.
+  const shelves = zoneShelves[zone];
 
   return (
     <Screen testID="inventory-screen">
@@ -180,7 +183,7 @@ export function InventoryScreen() {
                       key={shelf}
                       shelf={shelf}
                       freezer={zone === 'freezer'}
-                      items={all.filter((i) => i.product.shelf === shelf)}
+                      items={all.filter((i) => fitShelf(i.product.shelf, layout) === shelf)}
                       newId={newId}
                       drag={drag}
                       sectionRef={registerSection(shelf)}

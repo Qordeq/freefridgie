@@ -52,6 +52,7 @@ export function useSync(enabled: boolean) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, remoteChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_items' }, remoteChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'fridge_members' }, remoteChange)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fridges' }, remoteChange)
       .subscribe();
 
     schedule(0);

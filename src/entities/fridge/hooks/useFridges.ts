@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 
 import { useActiveFridgeStore } from '../model/activeFridgeStore';
+import { parseLayout, shelvesForLayout, type FridgeLayout } from '../model/layout';
 import type { Fridge } from '../model/types';
 import { getFridgeRepository } from '../repository/fridgeRepository';
 
@@ -25,4 +26,14 @@ export function useActiveFridgeId(): string | null {
 export function useFridgeMembers(fridgeId: string) {
   const { data } = useLiveQuery(getFridgeRepository().membersQuery(fridgeId), [fridgeId]);
   return data;
+}
+
+/** Розкладка полиць відкритого холодильника. */
+export function useFridgeLayout(): FridgeLayout {
+  return parseLayout(useActiveFridge()?.layout ?? null);
+}
+
+/** Полиці кожної зони відкритого холодильника (згори донизу). */
+export function useShelves() {
+  return shelvesForLayout(useFridgeLayout());
 }

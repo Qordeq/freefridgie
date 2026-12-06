@@ -13,13 +13,13 @@ import {
   productProfile,
   QUANTITY_MAX,
   QUANTITY_MIN,
-  SHELVES_BY_ZONE,
   type Category,
   type NameSuggestion,
   type ProductValidationIssue,
   type Shelf,
   type Zone,
 } from '@/entities/product';
+import { useShelves } from '@/entities/fridge';
 import { useToday, validateExpiry } from '@/shared/lib';
 import { fonts, fontSize, radius, useTheme } from '@/shared/theme';
 import {
@@ -95,6 +95,8 @@ export function ProductForm({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const today = useToday();
+  // Полиці відкритого холодильника (його розкладка з налаштувань).
+  const shelves = useShelves();
 
   const [name, setName] = useState(initial.name ?? '');
   const [category, setCategory] = useState<Category>(initial.category ?? 'other');
@@ -107,7 +109,8 @@ export function ProductForm({
   const [shelf, setShelf] = useState<Shelf>(() => {
     if (initial.shelf) return initial.shelf;
     const profile = productProfile(initial.name ?? '', initial.category ?? 'other');
-    return bestShelf(profile, initial.zone ?? defaultZone(profile));
+    const z = initial.zone ?? defaultZone(profile);
+    return bestShelf(profile, z, shelves[z]);
   });
   // Що людина обрала сама — автоматика (категорія/зона/полиця з назви) цього не чіпає.
   const [touched, setTouched] = useState({
@@ -124,7 +127,7 @@ export function ProductForm({
     const profile = productProfile(nextName, nextCategory);
     const z = zoneOverride ?? (touched.zone ? zone : defaultZone(profile));
     if (!touched.zone && !zoneOverride) setZoneState(z);
-    if (!touched.shelf || zoneOverride) setShelf(bestShelf(profile, z));
+    if (!touched.shelf || zoneOverride) setShelf(bestShelf(profile, z, shelves[z]));
   };
 
   const onName = (v: string) => {
@@ -338,7 +341,7 @@ export function ProductForm({
           </PressableScale>
           {picker === 'shelf' ? (
             <View style={styles.chips}>
-              {SHELVES_BY_ZONE[zone].map((s) => (
+              {shelves[zone].map((s) => (
                 <OptionChip key={s} label={t(`shelves.${s}`)} on={s === shelf} onPress={() => onShelf(s)} />
               ))}
             </View>

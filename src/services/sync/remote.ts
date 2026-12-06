@@ -10,6 +10,8 @@ export type RemoteFridge = {
   id: string;
   name: string;
   isPersonal: boolean;
+  /** Розкладка полиць як на сервері (jsonb) або null — за замовчуванням. */
+  layout: unknown;
   members: { userId: string; role: 'owner' | 'member'; displayName: string }[];
 };
 
@@ -21,6 +23,7 @@ export interface SyncRemote {
   getUser(): Promise<RemoteUser | null>;
   ensurePersonalFridge(id: string, name: string): Promise<string>;
   listFridges(): Promise<RemoteFridge[]>;
+  setLayout(fridgeId: string, layout: unknown): Promise<void>;
   upsert<T extends SyncTable>(table: T, rows: RemoteRow<T>[]): Promise<void>;
   /** Рядки холодильника, змінені після since (за серверним updated_at), за зростанням часу. */
   pull<T extends SyncTable>(

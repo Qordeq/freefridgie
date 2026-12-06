@@ -62,3 +62,14 @@ describe('fridgeRepository.addShared', () => {
     expect(repo.getById('s1')!.name).toBe('Кімната 305');
   });
 });
+
+describe('fridgeRepository.setLayout', () => {
+  it('зберігає розкладку локально й позначає для відправки', () => {
+    const { repo } = setup();
+    const home = repo.ensurePersonal();
+    const row = repo.setLayout(home.id, { shelves: 4, door: false, drawers: 3 })!;
+    expect(JSON.parse(row.layout!)).toEqual({ shelves: 4, door: false, drawers: 3 });
+    expect(row.layoutDirty).toBe(true);
+    expect(repo.setLayout('nope', { shelves: 1, door: true, drawers: 1 })).toBeNull();
+  });
+});

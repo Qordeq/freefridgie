@@ -5,12 +5,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   getProductRepository,
-  SHELVES,
   useProduct,
   useProductView,
   type Product,
   type Shelf,
 } from '@/entities/product';
+import { fitShelf, useFridgeLayout, useShelves } from '@/entities/fridge';
 import { useToday } from '@/shared/lib';
 import { fontSize, lineHeight, radius, size, useTheme } from '@/shared/theme';
 import {
@@ -66,7 +66,11 @@ function ProductDetail({ product }: { product: Product }) {
   const mover = useMoveProduct();
   const [trashOpen, setTrashOpen] = useState(false);
   const { tone, icon } = view.freshness;
-  const shelfName = t(`shelves.${product.shelf}`);
+  const layout = useFridgeLayout();
+  const zoneShelves = useShelves();
+  // Якщо полицю прибрали в налаштуваннях холодильника — показуємо, де продукт стоїть зараз.
+  const shownShelf = fitShelf(product.shelf, layout);
+  const shelfName = t(`shelves.${shownShelf}`);
 
   const ringColor =
     tone === 'pr' ? colors.er : tone === 'py' ? colors.wa : tone === 'ng' ? colors.pl : colors.ok;
@@ -150,13 +154,8 @@ function ProductDetail({ product }: { product: Product }) {
             {t('product.moveTo')}
           </AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.mv}>
-            {SHELVES.map((s) => (
-              <MoveChip
-                key={s}
-                shelf={s}
-                current={product.shelf === s}
-                onPress={() => mover.move(product, s)}
-              />
+            {[...zoneShelves.fridge, ...zoneShelves.freezer].map((s) => (
+              <MoveChip key={s} shelf={s} current={shownShelf === s} onPress={() => mover.move(product, s)} />
             ))}
           </ScrollView>
           <AppText variant="muted" size={fontSize.pill}>

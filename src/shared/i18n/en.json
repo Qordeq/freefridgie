@@ -38,7 +38,10 @@
     "low": "Bottom shelf",
     "door": "Door",
     "ftop": "Top drawer",
-    "flow": "Bottom drawer"
+    "flow": "Bottom drawer",
+    "mid2": "Middle shelf 2",
+    "mid3": "Middle shelf 3",
+    "fmid": "Middle drawer"
   },
   "freshness": {
     "expired": "Expired",
@@ -547,6 +550,12 @@
       "invalid_code": "The code is invalid or expired",
       "bad_name": "Enter a name",
       "unknown": "Something went wrong. Try again"
-    }
+    },
+    "layout": "Shelves",
+    "shelves": "Fridge shelves",
+    "door": "Door shelves",
+    "drawers": "Freezer drawers",
+    "layoutHint": "All members see this layout. Food from a removed shelf shows on the nearest one.",
+    "settings": "Fridge settings"
   }
 }

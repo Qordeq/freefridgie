@@ -6,4 +6,20 @@ export {
   type FridgeRepositoryDeps,
 } from './repository/createFridgeRepository';
 export { currentFridgeId, getFridgeRepository } from './repository/fridgeRepository';
-export { useActiveFridge, useActiveFridgeId, useFridgeMembers, useFridges } from './hooks/useFridges';
+export {
+  useActiveFridge,
+  useActiveFridgeId,
+  useFridgeLayout,
+  useFridgeMembers,
+  useFridges,
+  useShelves,
+} from './hooks/useFridges';
+export {
+  DEFAULT_LAYOUT,
+  fitShelf,
+  LAYOUT_LIMITS,
+  parseLayout,
+  serializeLayout,
+  shelvesForLayout,
+  type FridgeLayout,
+} from './model/layout';

@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useShelves } from '@/entities/fridge';
 import {
+  bestShelf,
   getProductRepository,
   isGoodShelf,
   productProfile,
+  zoneOfShelf,
   type Product,
   type Shelf,
 } from '@/entities/product';
@@ -19,6 +22,7 @@ export type Advice = { id: string; title: string; text: string; best: Shelf };
 export function useMoveProduct() {
   const { t } = useTranslation();
   const [advice, setAdvice] = useState<Advice | null>(null);
+  const shelves = useShelves();
 
   const move = (p: Product, shelf: Shelf) => {
     if (p.shelf === shelf) return;
@@ -33,7 +37,12 @@ export function useMoveProduct() {
       id: p.id,
       title: t('product.betterSpot', { name: p.name }),
       text: t(`tips.${profile.tipsKey}.where`),
-      best: profile.best[0] ?? 'mid',
+      // Краща з наявних у цьому холодильнику (розкладка може не мати, напр., дверцят).
+      best: bestShelf(
+        profile,
+        zoneOfShelf(profile.best[0] ?? 'mid'),
+        shelves[zoneOfShelf(profile.best[0] ?? 'mid')],
+      ),
     });
   };
 

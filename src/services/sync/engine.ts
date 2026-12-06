@@ -1,4 +1,4 @@
-import { and, eq, inArray, notInArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull, notInArray } from 'drizzle-orm';
 
 import { fridgeMembers, fridges, products, shoppingItems } from '@/services/db/schema';
 import type { SyncDb } from '@/services/db/types';
@@ -156,6 +156,29 @@ export function createSyncEngine(deps: SyncEngineDeps) {
     });
   };
 
+  /** Розкладки полиць, змінені на телефоні. Позначка знімається, якщо розкладку не змінили ще раз. */
+  const pushLayouts = async () => {
+    const dirty = db.select().from(fridges).where(eq(fridges.layoutDirty, true)).all();
+    for (const f of dirty) {
+      let value: unknown = null;
+      try {
+        value = f.layout ? JSON.parse(f.layout) : null;
+      } catch {
+        value = null;
+      }
+      if (value) await remote.setLayout(f.id, value);
+      db.update(fridges)
+        .set({ layoutDirty: false })
+        .where(
+          and(
+            eq(fridges.id, f.id),
+            f.layout === null ? isNull(fridges.layout) : eq(fridges.layout, f.layout),
+          ),
+        )
+        .run();
+    }
+  };
+
   const applyFridges = (list: RemoteFridge[], me: string) => {
     const ids = list.map((f) => f.id);
     const gone = db
@@ -167,6 +190,7 @@ export function createSyncEngine(deps: SyncEngineDeps) {
     dropFridgeData(gone);
     for (const f of list) {
       const role = f.members.find((m) => m.userId === me)?.role ?? 'member';
+      const layout = f.layout ? JSON.stringify(f.layout) : null;
       db.insert(fridges)
         .values({
           id: f.id,
@@ -175,8 +199,14 @@ export function createSyncEngine(deps: SyncEngineDeps) {
           role,
           pending: false,
           createdAt: deps.now().toISOString(),
+          layout,
         })
         .onConflictDoUpdate({ target: fridges.id, set: { name: f.name, isPersonal: f.isPersonal, role } })
+        .run();
+      // Розкладку з сервера беремо, лише якщо на телефоні немає ще не надісланої.
+      db.update(fridges)
+        .set({ layout })
+        .where(and(eq(fridges.id, f.id), eq(fridges.layoutDirty, false)))
         .run();
       db.delete(fridgeMembers).where(eq(fridgeMembers.fridgeId, f.id)).run();
       if (f.members.length > 0) {
@@ -274,6 +304,7 @@ export function createSyncEngine(deps: SyncEngineDeps) {
     if (!user) return 'no-user';
     handleUser(user);
     await syncPersonal();
+    await pushLayouts();
     const list = await remote.listFridges();
     applyFridges(list, user.id);
     const ids = list.map((f) => f.id);

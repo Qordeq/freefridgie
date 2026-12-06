@@ -26,6 +26,7 @@ import {
   toast,
 } from '@/shared/ui';
 
+import { LayoutEditor } from '../components/LayoutEditor';
 import { createInvite, leaveFridge, renameFridge } from '../model/fridgeApi';
 import { inviteLink } from '../model/invite';
 
@@ -48,10 +49,22 @@ export function FridgeScreen({ id }: { id: string }) {
       </Screen>
     );
   }
-  return <FridgeDetails id={fridge.id} name={fridge.name} personal={fridge.isPersonal} />;
+  return (
+    <FridgeDetails id={fridge.id} name={fridge.name} personal={fridge.isPersonal} layout={fridge.layout} />
+  );
 }
 
-function FridgeDetails({ id, name: initial, personal }: { id: string; name: string; personal: boolean }) {
+function FridgeDetails({
+  id,
+  name: initial,
+  personal,
+  layout,
+}: {
+  id: string;
+  name: string;
+  personal: boolean;
+  layout: string | null;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const account = useAccount();
@@ -139,6 +152,8 @@ function FridgeDetails({ id, name: initial, personal }: { id: string; name: stri
             />
           ) : null}
         </View>
+
+        <LayoutEditor fridgeId={id} layout={layout} />
 
         {!personal ? (
           <>

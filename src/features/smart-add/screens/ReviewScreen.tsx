@@ -10,6 +10,7 @@ import {
   ProductValidationError,
   type ProductValidationIssue,
 } from '@/entities/product';
+import { useShelves } from '@/entities/fridge';
 import { useInventoryUi } from '@/features/inventory';
 import { afterProductAdded } from '@/features/notifications';
 import { toast } from '@/shared/ui';
@@ -28,6 +29,7 @@ export function ReviewScreen() {
   const { t } = useTranslation();
   const dispatch = useAddFlow((s) => s.dispatch);
   const showAdded = useInventoryUi((s) => s.showAdded);
+  const shelves = useShelves();
   // Чернетка фіксується при відкритті: після «Зберегти» стан автомата вже інший.
   const [draft] = useState<ProductDraft | null>(() => {
     const s = useAddFlow.getState().state;
@@ -75,7 +77,7 @@ export function ReviewScreen() {
         expiresOn: draft.expiresOn,
         quantity: draft.quantity,
         zone,
-        shelf: bestShelf(profile, zone),
+        shelf: bestShelf(profile, zone, shelves[zone]),
       }}
       nameBadge={source ? { tone: 'pk', icon: 'check', label: t(`review.sources.${source}`) } : undefined}
       nameHint={draft.name ? undefined : t('review.noName')}

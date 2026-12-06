@@ -62,14 +62,10 @@ export function FridgeSheet({ visible, onClose }: { visible: boolean; onClose: (
               setActive(f.isPersonal ? null : f.id);
               close();
             }}
-            onManage={
-              f.isPersonal
-                ? undefined
-                : () => {
-                    close();
-                    router.push({ pathname: '/fridge/[id]', params: { id: f.id } });
-                  }
-            }
+            onManage={() => {
+              close();
+              router.push({ pathname: '/fridge/[id]', params: { id: f.id } });
+            }}
           />
         ))}
       </View>

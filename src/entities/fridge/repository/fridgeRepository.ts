@@ -1,6 +1,7 @@
 import { randomUUID } from 'expo-crypto';
 
 import { getDb } from '@/services/db/client';
+import { requestSync } from '@/services/sync/signal';
 import { i18n } from '@/shared/i18n';
 
 import { useActiveFridgeStore } from '../model/activeFridgeStore';
@@ -13,6 +14,7 @@ export function getFridgeRepository(): FridgeRepository {
     uuid: randomUUID,
     now: () => new Date(),
     personalName: () => i18n.t('fridges.personalName'),
+    onChange: requestSync,
   });
   return instance;
 }

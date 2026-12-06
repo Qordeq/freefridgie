@@ -3,6 +3,7 @@ import { asc, desc, eq, isNull } from 'drizzle-orm';
 import { fridgeMembers, fridges, products, shoppingItems } from '@/services/db/schema';
 import type { SyncDb } from '@/services/db/types';
 
+import { serializeLayout, type FridgeLayout } from '../model/layout';
 import type { Fridge } from '../model/types';
 
 export type FridgeRepositoryDeps = {
@@ -10,6 +11,8 @@ export type FridgeRepositoryDeps = {
   now: () => Date;
   /** Назва особистого холодильника за замовчуванням (i18n). */
   personalName: () => string;
+  /** Після локальної зміни (розкладка) — сигнал синхронізації. */
+  onChange?: () => void;
 };
 
 /**
@@ -87,6 +90,19 @@ export function createFridgeRepository(db: SyncDb, deps: FridgeRepositoryDeps) {
         .onConflictDoUpdate({ target: fridges.id, set: { name } })
         .returning()
         .get();
+    },
+
+    /** Нова розкладка полиць; на сервер її відправить синхронізація (працює й офлайн). */
+    setLayout(id: string, layout: FridgeLayout): Fridge | null {
+      const row =
+        db
+          .update(fridges)
+          .set({ layout: serializeLayout(layout), layoutDirty: true })
+          .where(eq(fridges.id, id))
+          .returning()
+          .get() ?? null;
+      if (row) deps.onChange?.();
+      return row;
     },
 
     /** Відкритий холодильник: вибраний, якщо він ще є, інакше особистий. */

@@ -144,9 +144,24 @@ export function guessCategory(name: string): Category | null {
   return kind ? KINDS[kind].category : null;
 }
 
-/** Найкраща полиця в зоні; якщо для зони кращої немає — перша полиця зони. */
-export function bestShelf(profile: Pick<ProductProfile, 'best'>, zone: Zone): Shelf {
-  return profile.best.find((s) => SHELVES_BY_ZONE[zone].includes(s)) ?? SHELVES_BY_ZONE[zone][0]!;
+/** Додаткові полиці (більше полиць у налаштуваннях холодильника) поводяться як сусідні з дизайну. */
+const SHELF_FAMILY: Partial<Record<Shelf, Shelf>> = { mid2: 'mid', mid3: 'mid', fmid: 'ftop' };
+const familyOf = (s: Shelf): Shelf => SHELF_FAMILY[s] ?? s;
+
+/**
+ * Найкраща полиця в зоні серед наявних у холодильнику (available — з розкладки);
+ * якщо жодна з кращих недоступна — перша полиця зони.
+ */
+export function bestShelf(
+  profile: Pick<ProductProfile, 'best'>,
+  zone: Zone,
+  available: readonly Shelf[] = SHELVES_BY_ZONE[zone],
+): Shelf {
+  for (const b of profile.best) {
+    const hit = available.find((s) => s === b) ?? available.find((s) => familyOf(s) === b);
+    if (hit) return hit;
+  }
+  return available[0]!;
 }
 
 /** Чи гарне місце (moveItem у прототипі: чужі — завжди гарні). */
@@ -155,7 +170,7 @@ export function isGoodShelf(
   shelf: Shelf,
   isForeign: boolean,
 ): boolean {
-  return isForeign || profile.best.includes(shelf);
+  return isForeign || profile.best.includes(shelf) || profile.best.includes(familyOf(shelf));
 }
 
 /** Зона, де продукт зазвичай зберігають (для ручного додавання). */

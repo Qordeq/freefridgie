@@ -6,6 +6,7 @@ type FridgeRow = {
   id: string;
   name: string;
   is_personal: boolean;
+  layout: unknown;
   fridge_members: { user_id: string; role: 'owner' | 'member'; profiles: { display_name: string } | null }[];
 };
 
@@ -32,18 +33,24 @@ export function createSupabaseRemote(sb: SupabaseClient): SyncRemote {
     async listFridges(): Promise<RemoteFridge[]> {
       const { data, error } = await sb
         .from('fridges')
-        .select('id, name, is_personal, fridge_members(user_id, role, profiles(display_name))');
+        .select('id, name, is_personal, layout, fridge_members(user_id, role, profiles(display_name))');
       if (error) fail('fridges', error);
       return (data as unknown as FridgeRow[]).map((f) => ({
         id: f.id,
         name: f.name,
         isPersonal: f.is_personal,
+        layout: f.layout ?? null,
         members: f.fridge_members.map((m) => ({
           userId: m.user_id,
           role: m.role,
           displayName: m.profiles?.display_name ?? '—',
         })),
       }));
+    },
+
+    async setLayout(fridgeId, layout) {
+      const { error } = await sb.rpc('set_fridge_layout', { p_fridge: fridgeId, p_layout: layout });
+      if (error) fail('set_fridge_layout', error);
     },
 
     async upsert<T extends SyncTable>(table: T, rows: RemoteRow<T>[]) {
