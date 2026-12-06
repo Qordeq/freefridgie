@@ -127,7 +127,6 @@ const light: Palette = {
 export const palettes: Record<ThemeName, Palette> = { chrome, mint, amber, light };
 
 /** .dk — завжди темна палітра екрана камери (поверх будь-якої теми). */
-export const cameraPalette: Palette = { ...chrome, bg: '#0A1218' };
 
 /** Фіксовані кольори з CSS, що не залежать від теми. */
 export const fixed = {
@@ -136,11 +135,6 @@ export const fixed = {
   onWarn: '#1A1205',
   /** іконка в FAB */
   onFab: '#0B1A26',
-  /** кути видошукача, лінія сканування */
-  scan: '#7FD0FF',
-  scanGlow: 'rgba(127,208,255,0.8)',
-  viewfinderBg: 'rgba(255,255,255,0.05)',
-  viewfinderLine: 'rgba(255,255,255,0.2)',
   /** «♥» збереженого рецепта */
   heart: '#FF8FA3',
   /** тінь під планкою полиці */

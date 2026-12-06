@@ -8,12 +8,13 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { fixed } from '@/shared/theme';
+import { fixed, useTheme } from '@/shared/theme';
 import { AppText, Button, Glass, Spinner } from '@/shared/ui';
 
 /** .flash (білий спалах 0.9 → 0 за 0.6 с) + панель «Розпізнаю назву і дату» з обертовою блискавкою. */
 export function CameraBusy() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const reduce = useReducedMotion();
   const o = useSharedValue(reduce ? 0 : 0.9);
 
@@ -27,7 +28,7 @@ export function CameraBusy() {
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.flash, flash]} />
       <Glass blur style={styles.panel} testID="camera-busy">
         <View style={styles.busyRow} accessibilityRole="progressbar" accessibilityLabel={t('camera.reading')}>
-          <Spinner color={fixed.white} />
+          <Spinner color={colors.ac} />
           <AppText weight="bold">{t('camera.reading')}</AppText>
         </View>
       </Glass>
