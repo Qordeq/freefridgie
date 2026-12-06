@@ -13,6 +13,8 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'com.freefridgie.app',
     supportsTablet: false,
+    // Лише стандартне HTTPS — відповідь на питання App Store про шифрування.
+    config: { usesNonExemptEncryption: false },
   },
   android: {
     package: 'com.freefridgie.app',
