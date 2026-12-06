@@ -37,7 +37,8 @@ npm install
 
 ## 3. Запуск на телефоні (dev build)
 
-> iPhone — покроково в [`docs/IPHONE.md`](docs/IPHONE.md) (потрібен Apple Developer Program).
+> Покроково для власника: Android — [`docs/ANDROID.md`](docs/ANDROID.md) (безкоштовно),
+> iPhone — [`docs/IPHONE.md`](docs/IPHONE.md) (потрібен Apple Developer Program).
 
 Застосунок використовує нативні модулі (MMKV, SQLite, камера), тому Expo Go не підходить — потрібен dev build.
 
