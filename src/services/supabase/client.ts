@@ -23,6 +23,8 @@ export function getSupabase(): SupabaseClient | null {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: false,
+      // PKCE: вхід через Google повертає в застосунок одноразовий code, а не токени в URL.
+      flowType: 'pkce',
     },
   });
   return client;

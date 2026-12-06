@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { useActiveProducts, type Product } from '@/entities/product';
+import { useAllActiveProducts, type Product } from '@/entities/product';
 import { useSettingsStore } from '@/features/settings';
 
 import { syncReminders, type ReminderPrefs } from '../syncReminders';
@@ -12,9 +12,10 @@ const DEBOUNCE_MS = 400;
 /**
  * Тримає заплановані нагадування в актуальному стані (SPEC §9): на старті,
  * після будь-якої зміни інвентарю чи налаштувань і при поверненні в foreground.
+ * Нагадує про продукти всіх моїх холодильників, а не лише відкритого.
  */
 export function useReminderSync() {
-  const { products, loaded } = useActiveProducts();
+  const { products, loaded } = useAllActiveProducts();
   const prefs = useSettingsStore(
     useShallow((s): ReminderPrefs => ({
       notificationsEnabled: s.notificationsEnabled,

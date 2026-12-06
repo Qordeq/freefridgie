@@ -38,6 +38,12 @@ function product(id: string, name: string, days: number | null, extra: Partial<P
     owner: null,
     addedAt: '2026-12-01T09:00:00Z',
     closedAt: null,
+    fridgeId: null,
+    addedBy: null,
+    updatedAt: null,
+    dirty: false,
+    deleted: false,
+    rev: 0,
     ...extra,
   };
 }

@@ -25,12 +25,13 @@ export * from './model/types';
 export {
   createProductRepository,
   ProductValidationError,
+  type FridgeScope,
   type NameSuggestion,
   type ProductRepository,
   type ProductValidationIssue,
 } from './repository/createProductRepository';
 export { getProductRepository } from './repository/productRepository';
-export { useActiveProducts } from './hooks/useActiveProducts';
+export { useActiveProducts, useAllActiveProducts } from './hooks/useActiveProducts';
 export { useProduct } from './hooks/useProduct';
 export { ProductCard } from './ui/ProductCard';
 export { ProductRow } from './ui/ProductRow';

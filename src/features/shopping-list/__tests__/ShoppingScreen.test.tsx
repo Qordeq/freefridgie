@@ -27,6 +27,12 @@ const item = (id: string, name: string, done = false): ShoppingItem => ({
   note: null,
   done,
   createdAt: '2026-12-06T09:00:00Z',
+  fridgeId: null,
+  addedBy: null,
+  updatedAt: null,
+  dirty: false,
+  deleted: false,
+  rev: 0,
 });
 
 const renderScreen = () =>

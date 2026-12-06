@@ -14,6 +14,7 @@ import {
   type Shelf,
   type Zone,
 } from '@/entities/product';
+import { FridgeSwitcher } from '@/features/fridges';
 import { useToday } from '@/shared/lib';
 import { fontSize, size, space, useTheme } from '@/shared/theme';
 import {
@@ -117,6 +118,9 @@ export function InventoryScreen() {
           </View>
         </View>
       </HeaderRow>
+      <View style={styles.switcher}>
+        <FridgeSwitcher />
+      </View>
 
       {searchOpen ? (
         <InventorySearch items={all} onOpen={open} />
@@ -198,6 +202,7 @@ export function InventoryScreen() {
 
 const styles = StyleSheet.create({
   headRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  switcher: { flexDirection: 'row' },
   // кнопка пошуку в стилі .ch.gl (лише іконка), зона дотику збільшена hitSlop-ом
   iconChip: {
     width: 30,

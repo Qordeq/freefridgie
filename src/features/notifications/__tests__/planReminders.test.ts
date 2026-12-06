@@ -24,6 +24,12 @@ function product(name: string, expiresOn: string | null, extra: Partial<Product>
     owner: null,
     addedAt: '2026-12-01T09:00:00Z',
     closedAt: null,
+    fridgeId: null,
+    addedBy: null,
+    updatedAt: null,
+    dirty: false,
+    deleted: false,
+    rev: 0,
     ...extra,
   };
 }

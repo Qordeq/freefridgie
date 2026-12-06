@@ -1,11 +1,18 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql, type SQL } from 'drizzle-orm';
 
 import { shoppingItems } from '@/services/db/schema';
 import type { SyncDb } from '@/services/db/types';
 
 export type ShoppingItem = typeof shoppingItems.$inferSelect;
 
-export type ShoppingRepositoryDeps = { uuid: () => string; now: () => Date };
+export type ShoppingRepositoryDeps = {
+  uuid: () => string;
+  now: () => Date;
+  /** Відкритий холодильник: у кожного холодильника свій список покупок. */
+  fridgeId?: () => string | null;
+  /** Після кожного запису — сигнал синхронізації. */
+  onChange?: () => void;
+};
 
 /** Довжина назви пункту (як назва продукту). */
 export const MAX_ITEM_NAME = 60;
@@ -15,13 +22,27 @@ export const MAX_ITEM_NOTE = 20;
 
 const clean = (name: string, max = MAX_ITEM_NAME) => name.trim().replace(/\s+/g, ' ').slice(0, max);
 
-/** Список покупок (SPEC §4 shopping_items, §10.3). Фабрика — для тестів на better-sqlite3. */
+/** Локальна зміна: позначити для відправки на сервер і збільшити лічильник версії. */
+const touched = () => ({ dirty: true, rev: sql`${shoppingItems.rev} + 1` });
+
+/**
+ * Список покупок відкритого холодильника (SPEC §4 shopping_items, §10.3).
+ * Фабрика — для тестів на better-sqlite3.
+ */
 export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDeps) {
+  const currentFridge = () => deps.fridgeId?.() ?? null;
+  const changed = () => deps.onChange?.();
+  const alive = eq(shoppingItems.deleted, false);
+  const inFridge = (fridgeId: string | null): SQL =>
+    fridgeId === null ? isNull(shoppingItems.fridgeId) : eq(shoppingItems.fridgeId, fridgeId);
+  const byId = (id: string) => and(eq(shoppingItems.id, id), alive);
+
   /** Некуплені зверху (новіші першими), куплені — внизу. */
-  const listQuery = () =>
+  const listQuery = (fridgeId: string | null = currentFridge()) =>
     db
       .select()
       .from(shoppingItems)
+      .where(and(alive, inFridge(fridgeId)))
       .orderBy(asc(shoppingItems.done), desc(shoppingItems.createdAt), asc(shoppingItems.name));
 
   /**
@@ -30,13 +51,22 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
    */
   const findOpen = (name: string): ShoppingItem | null => {
     const key = name.toLocaleLowerCase('uk');
-    const open = db.select().from(shoppingItems).where(eq(shoppingItems.done, false)).all();
+    const open = db
+      .select()
+      .from(shoppingItems)
+      .where(and(eq(shoppingItems.done, false), alive, inFridge(currentFridge())))
+      .all();
     return open.find((i) => i.name.toLocaleLowerCase('uk') === key) ?? null;
+  };
+
+  const write = <T>(result: T, ok: boolean): T => {
+    if (ok) changed();
+    return result;
   };
 
   const repo = {
     listQuery,
-    list: (): ShoppingItem[] => listQuery().all(),
+    list: (fridgeId?: string | null): ShoppingItem[] => listQuery(fridgeId).all(),
 
     /** Додає пункт; порожня назва → null; такий самий некуплений → повертає наявний. */
     add(name: string): ShoppingItem | null {
@@ -44,11 +74,20 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
       if (!n) return null;
       const existing = findOpen(n);
       if (existing) return existing;
-      return db
+      const created = db
         .insert(shoppingItems)
-        .values({ id: deps.uuid(), name: n, done: false, createdAt: deps.now().toISOString() })
+        .values({
+          id: deps.uuid(),
+          name: n,
+          done: false,
+          createdAt: deps.now().toISOString(),
+          fridgeId: currentFridge(),
+          dirty: true,
+          rev: 1,
+        })
         .returning()
         .get();
+      return write(created, true);
     },
 
     /** «Додати відсутнє до списку покупок»: повертає кількість нових пунктів. */
@@ -64,14 +103,14 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
     },
 
     setDone(id: string, done: boolean): boolean {
-      return (
+      const ok =
         db
           .update(shoppingItems)
-          .set({ done })
-          .where(eq(shoppingItems.id, id))
+          .set({ done, ...touched() })
+          .where(byId(id))
           .returning({ id: shoppingItems.id })
-          .all().length > 0
-      );
+          .all().length > 0;
+      return write(ok, ok);
     },
 
     /**
@@ -82,25 +121,37 @@ export function createShoppingRepository(db: SyncDb, deps: ShoppingRepositoryDep
       const name = clean(patch.name);
       if (!name) return null;
       const note = patch.note ? clean(patch.note, MAX_ITEM_NOTE) || null : null;
-      return (
-        db.update(shoppingItems).set({ name, note }).where(eq(shoppingItems.id, id)).returning().get() ?? null
-      );
+      const updated =
+        db
+          .update(shoppingItems)
+          .set({ name, note, ...touched() })
+          .where(byId(id))
+          .returning()
+          .get() ?? null;
+      return write(updated, updated !== null);
     },
 
+    /** М'яке видалення: остаточно стирається після того, як про нього дізнався сервер. */
     remove(id: string): boolean {
-      return (
-        db.delete(shoppingItems).where(eq(shoppingItems.id, id)).returning({ id: shoppingItems.id }).all()
-          .length > 0
-      );
+      const ok =
+        db
+          .update(shoppingItems)
+          .set({ deleted: true, ...touched() })
+          .where(byId(id))
+          .returning({ id: shoppingItems.id })
+          .all().length > 0;
+      return write(ok, ok);
     },
 
-    /** «Очистити куплене». */
+    /** «Очистити куплене» у відкритому холодильнику. */
     clearDone(): number {
-      return db
-        .delete(shoppingItems)
-        .where(eq(shoppingItems.done, true))
+      const n = db
+        .update(shoppingItems)
+        .set({ deleted: true, ...touched() })
+        .where(and(eq(shoppingItems.done, true), alive, inFridge(currentFridge())))
         .returning({ id: shoppingItems.id })
         .all().length;
+      return write(n, n > 0);
     },
   };
   return repo;

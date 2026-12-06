@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 
 import { products } from '@/services/db/schema';
 import type { SyncDb } from '@/services/db/types';
@@ -19,7 +19,17 @@ export type NameSuggestion = Pick<Product, 'name' | 'category'> & { barcode: str
 export type ProductRepositoryDeps = {
   uuid: () => string;
   now: () => Date;
+  /** Відкритий холодильник: нові продукти потрапляють у нього, списки фільтруються за ним. */
+  fridgeId?: () => string | null;
+  /** Після кожного запису — сигнал синхронізації. */
+  onChange?: () => void;
 };
+
+/** Холодильник для запиту: конкретний, «без холодильника» (null) або всі мої ('all'). */
+export type FridgeScope = string | null | 'all';
+
+/** Кожна локальна зміна: позначити для відправки на сервер і збільшити лічильник версії. */
+const touched = () => ({ dirty: true, rev: sql`${products.rev} + 1` });
 
 export type ProductValidationIssue = 'name' | 'expiresOn' | 'quantity' | 'owner' | 'barcode' | 'shelf';
 
@@ -62,17 +72,22 @@ function validate(p: Draft): Draft {
  * Фабрика (а не синглтон) — щоб тестувати на справжній SQLite (better-sqlite3).
  */
 export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps) {
-  const byId = (id: string) => eq(products.id, id);
+  const currentFridge = () => deps.fridgeId?.() ?? null;
+  const changed = () => deps.onChange?.();
+  const alive = eq(products.deleted, false);
+  const byId = (id: string) => and(eq(products.id, id), alive);
+  const inScope = (scope: FridgeScope): SQL | undefined =>
+    scope === 'all' ? undefined : scope === null ? isNull(products.fridgeId) : eq(products.fridgeId, scope);
 
   /** Один продукт (для useLiveQuery на екрані продукту). */
   const byIdQuery = (id: string) => db.select().from(products).where(byId(id)).limit(1);
 
-  /** Активні продукти: спершу ті, що псуються раніше; без дати (чужі) — у кінці. */
-  const activeQuery = () =>
+  /** Активні продукти холодильника: спершу ті, що псуються раніше; без дати (чужі) — у кінці. */
+  const activeQuery = (scope: FridgeScope = currentFridge()) =>
     db
       .select()
       .from(products)
-      .where(eq(products.status, 'active'))
+      .where(and(eq(products.status, 'active'), alive, inScope(scope)))
       .orderBy(sql`${products.expiresOn} IS NULL`, asc(products.expiresOn), asc(products.addedAt));
 
   const getById = (id: string): Product | null => db.select().from(products).where(byId(id)).get() ?? null;
@@ -81,10 +96,11 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     if (ids.length === 0) return 0;
     const res = db
       .update(products)
-      .set({ status, closedAt: deps.now().toISOString() })
-      .where(and(inArray(products.id, ids), eq(products.status, 'active')))
+      .set({ status, closedAt: deps.now().toISOString(), ...touched() })
+      .where(and(inArray(products.id, ids), eq(products.status, 'active'), alive))
       .returning({ id: products.id })
       .all();
+    if (res.length > 0) changed();
     return res.length;
   };
 
@@ -92,7 +108,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     activeQuery,
     byIdQuery,
 
-    listActive: (): Product[] => activeQuery().all(),
+    listActive: (scope?: FridgeScope): Product[] => activeQuery(scope).all(),
 
     getById,
 
@@ -109,7 +125,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
         zone: input.zone ?? zoneOfShelf(shelf),
         shelf,
       });
-      return db
+      const created = db
         .insert(products)
         .values({
           ...draft,
@@ -119,9 +135,14 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
           source: input.source ?? null,
           status: 'active',
           addedAt: deps.now().toISOString(),
+          fridgeId: currentFridge(),
+          dirty: true,
+          rev: 1,
         })
         .returning()
         .get();
+      changed();
+      return created;
     },
 
     /** Часткове оновлення; повертає оновлений продукт або null, якщо його немає. */
@@ -140,18 +161,20 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
         zone: patch.shelf ? zoneOfShelf(shelf) : (patch.zone ?? current.zone),
         shelf,
       });
-      return (
+      const updated =
         db
           .update(products)
           .set({
             ...draft,
             category: patch.category ?? current.category,
             expiryKind: patch.expiryKind !== undefined ? patch.expiryKind : current.expiryKind,
+            ...touched(),
           })
           .where(byId(id))
           .returning()
-          .get() ?? null
-      );
+          .get() ?? null;
+      if (updated) changed();
+      return updated;
     },
 
     /** Перемістити на іншу полицю (перетягування, «Перемістити: …»). */
@@ -165,9 +188,20 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     /** «Викинув»: продукт зіпсувався. */
     markDiscarded: (id: string): number => close([id], 'discarded'),
 
-    /** «Видалити (додано помилково)» — без сліду в історії. */
+    /**
+     * «Видалити (додано помилково)» — без сліду в історії. М'яке видалення: рядок зникає зі списків
+     * одразу, а остаточно стирається після того, як про видалення дізнався сервер.
+     */
     remove(id: string): boolean {
-      return db.delete(products).where(byId(id)).returning({ id: products.id }).all().length > 0;
+      const ok =
+        db
+          .update(products)
+          .set({ deleted: true, ...touched() })
+          .where(byId(id))
+          .returning({ id: products.id })
+          .all().length > 0;
+      if (ok) changed();
+      return ok;
     },
 
     /**
@@ -180,7 +214,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
       const rows = db
         .select({ name: products.name, category: products.category, barcode: products.barcode })
         .from(products)
-        .where(eq(products.isForeign, false))
+        .where(and(eq(products.isForeign, false), alive))
         .orderBy(desc(products.addedAt))
         .limit(500)
         .all();
@@ -205,7 +239,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
         db
           .select()
           .from(products)
-          .where(eq(products.barcode, code))
+          .where(and(eq(products.barcode, code), alive))
           .orderBy(desc(products.addedAt))
           .limit(1)
           .get() ?? null

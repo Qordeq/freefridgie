@@ -12,6 +12,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useSync } from '@/features/account';
 import { NotificationsHost } from '@/features/notifications';
 import { useSettingsStore } from '@/features/settings';
 import { useDatabase } from '@/services/db';
@@ -35,6 +36,8 @@ export default function RootLayout() {
   const database = useDatabase();
   // Анонімний вхід Supabase у фоні (потрібен лише для розпізнавання й рецептів).
   useSupabaseSession();
+  // Синхронізація з сервером (спільні холодильники, резервна копія акаунта) — коли БД готова.
+  useSync(database.ready);
   const themeName = useSettingsStore((s) => s.theme);
   const language = useSettingsStore((s) => s.language);
 
@@ -85,6 +88,10 @@ export default function RootLayout() {
                     <Stack.Screen name="product/edit/[id]" />
                     <Stack.Screen name="recipe/[id]" />
                     <Stack.Screen name="shopping" />
+                    <Stack.Screen name="auth" options={{ animation: 'slide_from_bottom' }} />
+                    <Stack.Screen name="auth-callback" />
+                    <Stack.Screen name="join" />
+                    <Stack.Screen name="fridge/[id]" />
                   </Stack>
                   <NotificationsHost />
                 </>

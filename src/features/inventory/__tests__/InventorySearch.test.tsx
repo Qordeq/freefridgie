@@ -26,6 +26,12 @@ function item(id: string, name: string, category: Product['category'], isForeign
     owner: isForeign ? 1 : null,
     addedAt: '2026-12-06T09:00:00Z',
     closedAt: null,
+    fridgeId: null,
+    addedBy: null,
+    updatedAt: null,
+    dirty: false,
+    deleted: false,
+    rev: 0,
   };
   const view = {
     name,

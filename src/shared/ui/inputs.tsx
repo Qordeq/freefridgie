@@ -15,6 +15,11 @@ export function SearchField({
   testID,
   icon = 'search',
   onSubmit,
+  secure,
+  keyboardType,
+  autoCapitalize,
+  maxLength,
+  autoComplete,
 }: {
   value: string;
   onChangeText: (v: string) => void;
@@ -25,6 +30,12 @@ export function SearchField({
   icon?: IconName;
   /** Enter на клавіатурі (поле додавання пункту). */
   onSubmit?: (text: string) => void;
+  /** Поле пароля. */
+  secure?: boolean;
+  keyboardType?: 'default' | 'email-address';
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  maxLength?: number;
+  autoComplete?: 'email' | 'password' | 'new-password' | 'name' | 'off';
 }) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -41,6 +52,12 @@ export function SearchField({
         placeholderTextColor={colors.tm}
         accessibilityLabel={placeholder}
         autoFocus={autoFocus}
+        secureTextEntry={secure}
+        keyboardType={keyboardType}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={secure || keyboardType === 'email-address' ? false : undefined}
+        maxLength={maxLength}
+        autoComplete={autoComplete}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         returnKeyType={onSubmit ? 'done' : 'search'}

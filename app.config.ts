@@ -42,6 +42,8 @@ const config: ExpoConfig = {
       },
     ],
     'expo-localization',
+    // Вхід через Google: сторінка Google відкривається в системному браузері (OAuth + PKCE).
+    'expo-web-browser',
     // Камера лише для фото упаковки й штрихкоду: без мікрофона.
     [
       'expo-camera',

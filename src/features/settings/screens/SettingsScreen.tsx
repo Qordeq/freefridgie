@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AccountRow } from '@/features/account';
 import { useShoppingItems } from '@/features/shopping-list';
 import { openAppSettings, requestNotificationPermission } from '@/services/permissions/permissions';
 import { useNotificationPermission } from '@/services/permissions/useNotificationPermission';
@@ -66,13 +67,7 @@ export function SettingsScreen() {
     <Screen>
       <ScreenTitle icon="user" title={t('settings.title')} />
       <ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
-        <FieldRow>
-          <Tile icon="user" size={52} rounded />
-          <View style={styles.flex}>
-            <AppText weight="bold">{t('settings.account')}</AppText>
-            <AppText variant="muted">{t('settings.anonymous')}</AppText>
-          </View>
-        </FieldRow>
+        <AccountRow />
 
         {featureFlags.shoppingList ? <ShoppingRow /> : null}
 
