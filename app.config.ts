@@ -63,6 +63,9 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  // Проєкт EAS (публічний ідентифікатор, не секрет): https://expo.dev/accounts/qordeq/projects/freefridgie
+  owner: 'qordeq',
+  extra: { eas: { projectId: '7be59eed-c679-4f39-977d-68693e6ec89a' } },
   experiments: {
     typedRoutes: true,
     reactCompiler: true,
