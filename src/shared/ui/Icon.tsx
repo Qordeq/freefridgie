@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 /**
@@ -170,11 +171,13 @@ type Props = {
   color: string;
   /** Заливка (напр. «♥» збереженого рецепта). */
   fill?: string;
+  style?: StyleProp<ViewStyle>;
 };
 
-export function Icon({ name, size = 24, color, fill = 'none' }: Props) {
+export function Icon({ name, size = 24, color, fill = 'none', style }: Props) {
   return (
     <Svg
+      style={style}
       width={size}
       height={size}
       viewBox="0 0 24 24"

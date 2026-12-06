@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { cameraPalette, CameraThemeProvider, fixed, size } from '@/shared/theme';
-import { AppText, Chip, HeaderRow, HeaderSpacer, IconButton, Screen } from '@/shared/ui';
+import { AppText, Chip, HeaderRow, IconButton, Screen } from '@/shared/ui';
 
 import { Viewfinder } from '../components/Viewfinder';
 
@@ -22,7 +22,13 @@ export function CameraScreen() {
           <HeaderRow>
             <IconButton icon="x" label={t('camera.close')} onPress={close} testID="camera-close" />
             <AppText weight="bold">{t('camera.title')}</AppText>
-            <HeaderSpacer />
+            {/* Доповнення: «Ввести вручну» (SPEC §6) — на місці порожнього слота шапки. */}
+            <IconButton
+              icon="tag"
+              label={t('inventory.manual')}
+              onPress={() => router.replace('/add/manual')}
+              testID="camera-manual"
+            />
           </HeaderRow>
           <Viewfinder />
           <View style={styles.chips}>

@@ -101,6 +101,20 @@ describe('productRepository', () => {
     expect(repo.findLatestByBarcode('123')).toBeNull();
   });
 
+  it('підказки назв з історії: спершу «починається з», без дублів і чужих', () => {
+    const { repo } = setup();
+    repo.add({ name: 'Йогурт полуничний', expiresOn: '2026-12-09', category: 'dairy' });
+    repo.add({ name: 'Молоко', expiresOn: '2026-12-09', category: 'dairy' });
+    repo.add({ name: 'Козяче молоко', expiresOn: '2026-12-09', category: 'dairy' });
+    repo.add({ name: 'молоко', expiresOn: '2026-12-10', category: 'dairy' });
+    repo.add({ name: 'Молоко сусіда', expiresOn: null, isForeign: true, owner: 1 });
+    expect(repo.suggestNames('мол').map((s) => s.name)).toEqual(['молоко', 'Козяче молоко']);
+    expect(repo.suggestNames('мол')[0]).toEqual({ name: 'молоко', category: 'dairy', barcode: null });
+    expect(repo.suggestNames('  ')).toEqual([]);
+    // Точний збіг не підказуємо — назва вже введена.
+    expect(repo.suggestNames('йогурт полуничний')).toEqual([]);
+  });
+
   it.each([
     [{ name: '   ', expiresOn: '2026-12-08' }, 'name'],
     [{ name: 'Молоко', expiresOn: null }, 'expiresOn'],

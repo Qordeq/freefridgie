@@ -16,6 +16,8 @@ type Props = {
   children: ReactNode;
   /** true — під екраном немає нижньої панелі (padding-bottom 24 замість 100). */
   noBar?: boolean;
+  /** Власний нижній відступ (напр. 20 на екрані продукту). */
+  bottom?: number;
   gap?: number;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -26,7 +28,7 @@ type Props = {
  * Анімація появи (@keyframes in): opacity 0→1, translateY 14→0, scale .98→1, 450 мс.
  * blur(6px) з CSS нативно не анімується — пропущено (затверджене наближення).
  */
-export function Screen({ children, noBar, gap = space.gap, style, testID }: Props) {
+export function Screen({ children, noBar, bottom, gap = space.gap, style, testID }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const p = useSharedValue(0);
@@ -57,7 +59,7 @@ export function Screen({ children, noBar, gap = space.gap, style, testID }: Prop
         {
           gap,
           paddingTop: Math.max(space.screenTop, insets.top + 7),
-          paddingBottom: (noBar ? space.screenBottomNoBar : space.screenBottom) + insets.bottom,
+          paddingBottom: (bottom ?? (noBar ? space.screenBottomNoBar : space.screenBottom)) + insets.bottom,
         },
         anim,
         style,

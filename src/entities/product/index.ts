@@ -1,4 +1,16 @@
 export {
+  bestShelf,
+  defaultZone,
+  detectKind,
+  guessCategory,
+  isGoodShelf,
+  productProfile,
+  PRODUCT_KINDS,
+  type ProductGlyph,
+  type ProductKind,
+  type ProductProfile,
+} from './model/catalog';
+export {
   daysLeft,
   freshnessOfDays,
   freshnessView,
@@ -13,8 +25,13 @@ export * from './model/types';
 export {
   createProductRepository,
   ProductValidationError,
+  type NameSuggestion,
   type ProductRepository,
   type ProductValidationIssue,
 } from './repository/createProductRepository';
 export { getProductRepository } from './repository/productRepository';
 export { useActiveProducts } from './hooks/useActiveProducts';
+export { useProduct } from './hooks/useProduct';
+export { ProductCard } from './ui/ProductCard';
+export { ProductRow } from './ui/ProductRow';
+export { useProductView, type ProductView } from './ui/useProductView';

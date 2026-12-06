@@ -8,6 +8,8 @@ import type {
   products,
 } from '@/services/db/schema';
 
+export { CATEGORIES, SHELVES, ZONES } from '@/services/db/schema';
+
 export type Category = (typeof CATEGORIES)[number];
 export type Zone = (typeof ZONES)[number];
 export type Shelf = (typeof SHELVES)[number];

@@ -19,6 +19,7 @@ import { fixed, fontSize, lineHeight, motion, radius, size, space, useTheme } fr
 import { AppText, Glass, Icon, type IconName } from '@/shared/ui';
 
 import { gridColumns } from './gridColumns';
+import { useAttentionBadge } from './useAttentionBadge';
 
 type TabKey = 'index' | 'recipes' | 'alerts' | 'settings';
 
@@ -36,7 +37,8 @@ const TABS: Record<
  * .bar — плаваюча скляна панель (left/right/bottom 14, висота 72, радіус 30),
  * 5 колонок: Продукти · Рецепти · FAB-камера · Сповіщення (бейдж) · Профіль.
  */
-export function AppTabBar({ state, navigateToTab, badge = 0 }: BottomTabBarProps & { badge?: number }) {
+export function AppTabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const badge = useAttentionBadge();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();

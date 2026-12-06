@@ -18,6 +18,7 @@ export function PressableScale({
   disabled,
   scaleTo = 0.93,
   testID,
+  hitSlop,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -27,10 +28,13 @@ export function PressableScale({
   disabled?: boolean;
   scaleTo?: number;
   testID?: string;
+  /** Розширення зони дотику до 44×44 для дрібних кнопок. */
+  hitSlop?: number;
 }) {
   return (
     <Pressable
       testID={testID}
+      hitSlop={hitSlop}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole={accessibilityRole}

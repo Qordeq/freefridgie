@@ -1,6 +1,6 @@
 import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { fonts, fontSize, lineHeight, useTheme, type FontWeightName } from '@/shared/theme';
+import { fonts, fontSize, lineHeight, normalLineHeight, useTheme, type FontWeightName } from '@/shared/theme';
 
 type Variant = 'body' | 'h1' | 'muted' | 'bold';
 
@@ -21,7 +21,7 @@ export function AppText({ variant = 'body', weight, size, color, style, ...rest 
   const w = weight ?? v.weight;
   const fs = size ?? v.size;
   const base: TextStyle = {
-    lineHeight: variant === 'h1' ? fs * lineHeight.h1 : fs * lineHeight.normal,
+    lineHeight: variant === 'h1' ? fs * lineHeight.h1 : normalLineHeight(fs),
     fontFamily: fonts[w],
     fontSize: fs,
     color: color ?? (variant === 'muted' ? colors.tm : colors.t),

@@ -235,6 +235,10 @@ export const space = {
   listGap: 8, // .sc gap
   shelfGap: 14,
   barInset: 14,
+  /** .adv — панель «є краще місце» над нижньою панеллю */
+  advBottom: 96,
+  /** .rw — горизонтальний ряд полиці: margin 6 -18 0, padding 6 18 0, gap 10 */
+  shelfRowGap: 10,
 } as const;
 
 export const size = {
@@ -263,6 +267,14 @@ export const size = {
   shutter: 76,
   shutterInner: 54,
   plank: 8,
+  /** .bd — бейдж на картці продукту */
+  badge: 28,
+  /** відступ шита від країв (left/right/bottom 14) */
+  sheetInset: 14,
+  /** .ow — кнопка власника */
+  owner: 44,
+  /** .hero на екрані продукту */
+  heroIcon: 48,
 } as const;
 
 /** Тривалості анімацій з CSS (мс). */
@@ -279,6 +291,14 @@ export const motion = {
   toast: 2200,
   stagger: 60, // animation-delay i*.06s
 } as const;
+
+/**
+ * CSS line-height: normal так, як його рахує браузер дизайну: висхідна (ascender 1.066)
+ * і низхідна (descender 0.3) частини Manrope округлюються окремо. Напр. 12px → 13 + 4 = 17.
+ */
+export function normalLineHeight(fontPx: number): number {
+  return Math.round(fontPx * 1.066) + Math.round(fontPx * 0.3);
+}
 
 /** cubic-bezier(.2,.8,.2,1) */
 export const easeOutBezier = [0.2, 0.8, 0.2, 1] as const;

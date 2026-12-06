@@ -70,6 +70,8 @@ export default function RootLayout() {
                   name="add"
                   options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
                 />
+                <Stack.Screen name="product/[id]" />
+                <Stack.Screen name="product/edit/[id]" />
               </Stack>
             )}
             <ToastHost />

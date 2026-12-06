@@ -14,6 +14,8 @@ import {
   type Shelf,
 } from '../model/types';
 
+export type NameSuggestion = Pick<Product, 'name' | 'category'> & { barcode: string | null };
+
 export type ProductRepositoryDeps = {
   uuid: () => string;
   now: () => Date;
@@ -62,6 +64,9 @@ function validate(p: Draft): Draft {
 export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps) {
   const byId = (id: string) => eq(products.id, id);
 
+  /** Один продукт (для useLiveQuery на екрані продукту). */
+  const byIdQuery = (id: string) => db.select().from(products).where(byId(id)).limit(1);
+
   /** Активні продукти: спершу ті, що псуються раніше; без дати (чужі) — у кінці. */
   const activeQuery = () =>
     db
@@ -85,6 +90,7 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
 
   const repo = {
     activeQuery,
+    byIdQuery,
 
     listActive: (): Product[] => activeQuery().all(),
 
@@ -162,6 +168,33 @@ export function createProductRepository(db: SyncDb, deps: ProductRepositoryDeps)
     /** «Видалити (додано помилково)» — без сліду в історії. */
     remove(id: string): boolean {
       return db.delete(products).where(byId(id)).returning({ id: products.id }).all().length > 0;
+    },
+
+    /**
+     * Підказки назви з історії (ручне додавання): унікальні назви своїх продуктів,
+     * що починаються з введеного (або містять його), найсвіжіші першими.
+     */
+    suggestNames(query: string, limit = 5): NameSuggestion[] {
+      const q = query.trim().toLocaleLowerCase('uk');
+      if (!q) return [];
+      const rows = db
+        .select({ name: products.name, category: products.category, barcode: products.barcode })
+        .from(products)
+        .where(eq(products.isForeign, false))
+        .orderBy(desc(products.addedAt))
+        .limit(500)
+        .all();
+      const seen = new Set<string>();
+      const starts: NameSuggestion[] = [];
+      const contains: NameSuggestion[] = [];
+      for (const r of rows) {
+        const n = r.name.toLocaleLowerCase('uk');
+        if (seen.has(n) || n === q) continue;
+        seen.add(n);
+        if (n.startsWith(q)) starts.push(r);
+        else if (n.includes(q)) contains.push(r);
+      }
+      return [...starts, ...contains].slice(0, limit);
     },
 
     /** Локальна історія: останній продукт з таким штрихкодом (джерело «з історії»). */

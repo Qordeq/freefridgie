@@ -27,7 +27,10 @@
     "search": "Search products",
     "searchOpen": "Search",
     "searchClose": "Close search",
-    "nothingFound": "Nothing found"
+    "nothingFound": "Nothing found",
+    "all": "All",
+    "manual": "Enter manually",
+    "total": "Items in total: {{count}}"
   },
   "shelves": {
     "top": "Top shelf",
@@ -82,7 +85,18 @@
     "goodSpot": "Good spot: {{shelf}}",
     "moved": "Moved: {{name}}",
     "added": "Added: {{name}}",
-    "usedToast": "Used: {{name}}"
+    "usedToast": "Used: {{name}}",
+    "moveToShelf": "Move to {{shelf}}",
+    "trashTitle": "Remove item",
+    "discard": "Threw it away",
+    "discardHint": "The item went bad",
+    "removeMistake": "Delete",
+    "removeMistakeHint": "Added by mistake",
+    "cancel": "Cancel",
+    "discardedToast": "Thrown away: {{name}}",
+    "removedToast": "Deleted: {{name}}",
+    "edit": "Edit",
+    "notFound": "Item not found"
   },
   "foreign": {
     "title": "Someone else’s item",
@@ -148,5 +162,172 @@
   },
   "app": {
     "dbError": "Could not open the database. Restart the app."
+  },
+  "categories": {
+    "dairy": "Dairy",
+    "meat": "Meat & fish",
+    "vegetables": "Vegetables",
+    "fruits": "Fruit",
+    "bakery": "Bakery",
+    "drinks": "Drinks",
+    "grocery": "Pantry",
+    "frozen": "Frozen",
+    "ready": "Ready meals",
+    "other": "Other"
+  },
+  "tips": {
+    "kinds": {
+      "milk": {
+        "where": "Middle shelf near the back wall, not on the door: it is warmer there.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–4 days.",
+        "keepFresh": "Close tightly: milk absorbs other smells."
+      },
+      "cheese": {
+        "where": "Lower or middle shelf.",
+        "howLong": "Hard: 2–3 weeks. Soft: 5–7 days.",
+        "keepFresh": "Wrap in parchment, not cling film: the cheese will not sweat."
+      },
+      "smetana": {
+        "where": "Middle shelf.",
+        "howLong": "Opened: 5–7 days.",
+        "keepFresh": "Use a dry spoon: moisture spoils it faster."
+      },
+      "kefir": {
+        "where": "Middle shelf.",
+        "howLong": "Opened: 3–4 days.",
+        "keepFresh": "Keep the bottle closed and shake before use."
+      },
+      "butter": {
+        "where": "Top shelf or door.",
+        "howLong": "Fridge: 1–2 months. Freezer: up to 6 months.",
+        "keepFresh": "Keep it wrapped: butter absorbs smells."
+      },
+      "tomato": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "Ripe: 3–5 days.",
+        "keepFresh": "Unripe ones taste better at room temperature."
+      },
+      "eggs": {
+        "where": "Middle shelf, not the door.",
+        "howLong": "3–4 weeks.",
+        "keepFresh": "Wash only before cooking: the shell protects against bacteria."
+      },
+      "cucumber": {
+        "where": "Lower shelf.",
+        "howLong": "5–7 days.",
+        "keepFresh": "Keep away from tomatoes: they speed up spoilage."
+      },
+      "salad": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "3–5 days.",
+        "keepFresh": "Wrap in a paper towel: it absorbs moisture and keeps leaves crisp."
+      },
+      "carrot": {
+        "where": "Lower shelf.",
+        "howLong": "2–4 weeks.",
+        "keepFresh": "Cut off the tops: they pull moisture from the root."
+      },
+      "ketchup": {
+        "where": "Door.",
+        "howLong": "Opened: 1–3 months.",
+        "keepFresh": "Wipe the neck so no residue builds up."
+      },
+      "juice": {
+        "where": "Door or middle shelf.",
+        "howLong": "Opened: 3–5 days.",
+        "keepFresh": "Put it back in the cold right after opening."
+      },
+      "chicken": {
+        "where": "Freezer. Thawed meat goes on the lowest fridge shelf.",
+        "howLong": "Raw in the fridge: 1–2 days. In the freezer: up to 9 months.",
+        "keepFresh": "Thaw in the fridge, not on the counter."
+      },
+      "dumplings": {
+        "where": "Freezer, top drawer.",
+        "howLong": "3–6 months.",
+        "keepFresh": "Do not refreeze: keep them in a sealed bag."
+      },
+      "berries": {
+        "where": "Freezer, lower drawer.",
+        "howLong": "8–12 months.",
+        "keepFresh": "Freeze in a thin layer on a tray, then bag them: no clumps."
+      },
+      "fish": {
+        "where": "Freezer, lower drawer.",
+        "howLong": "Fatty: 2–3 months. Lean: up to 6.",
+        "keepFresh": "Pack tightly, without air."
+      },
+      "yogurt": {
+        "where": "Middle shelf.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–4 days.",
+        "keepFresh": "Close the lid right after using a spoon."
+      }
+    },
+    "categories": {
+      "dairy": {
+        "where": "Middle shelf, not the door.",
+        "howLong": "Sealed: until the date on the pack. Opened: 3–5 days.",
+        "keepFresh": "Close tightly: dairy absorbs smells."
+      },
+      "meat": {
+        "where": "Lowest shelf or the freezer.",
+        "howLong": "Raw in the fridge: 1–2 days. In the freezer: 3–9 months.",
+        "keepFresh": "Keep it in a closed container, away from cooked food."
+      },
+      "vegetables": {
+        "where": "Lower shelf, in the vegetable drawer.",
+        "howLong": "3–14 days depending on the vegetable.",
+        "keepFresh": "Do not wash before storing: moisture speeds up spoilage."
+      },
+      "fruits": {
+        "where": "Lower shelf, in the fruit drawer.",
+        "howLong": "3–10 days.",
+        "keepFresh": "Keep away from vegetables: ripe fruit speeds up their spoilage."
+      },
+      "bakery": {
+        "where": "Top shelf or a bread box.",
+        "howLong": "2–5 days.",
+        "keepFresh": "Wrap in a bag or towel so it does not go stale."
+      },
+      "drinks": {
+        "where": "Door.",
+        "howLong": "Opened: 3–7 days.",
+        "keepFresh": "Screw the cap on tightly."
+      },
+      "grocery": {
+        "where": "Door or top shelf.",
+        "howLong": "Opened: up to a few months.",
+        "keepFresh": "Keep it closed and dry."
+      },
+      "frozen": {
+        "where": "Freezer.",
+        "howLong": "3–6 months.",
+        "keepFresh": "Do not refreeze after thawing."
+      },
+      "ready": {
+        "where": "Top shelf.",
+        "howLong": "2–3 days.",
+        "keepFresh": "Cool and cover within 2 hours of cooking."
+      },
+      "other": {
+        "where": "Middle shelf.",
+        "howLong": "Check the date on the package.",
+        "keepFresh": "Keep it closed."
+      }
+    }
+  },
+  "manual": {
+    "title": "New item",
+    "editTitle": "Edit item",
+    "namePlaceholder": "e.g. yogurt",
+    "category": "Category",
+    "pickDate": "Pick a date",
+    "datePlaceholder": "DD.MM.YYYY",
+    "checkDate": "Check the date",
+    "nameRequired": "Enter the item name",
+    "dateRequired": "Pick the expiry date",
+    "fromHistory": "from history",
+    "saveFailed": "Could not save",
+    "done": "Done"
   }
 }

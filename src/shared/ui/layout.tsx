@@ -72,12 +72,15 @@ export function HeroRing({
   fraction,
   diameter = size.hero,
   iconSize = 68,
+  glow = 14,
 }: {
   icon: IconName;
   color: string;
   fraction: number;
   diameter?: number;
   iconSize?: number;
+  /** Радіус drop-shadow іконки (14 в онбордингу, 12 на екрані продукту). */
+  glow?: number;
 }) {
   const { colors } = useTheme();
   const reduce = useReducedMotion();
@@ -120,7 +123,7 @@ export function HeroRing({
       </Svg>
       <View
         style={{
-          filter: [{ dropShadow: { offsetX: 0, offsetY: 0, standardDeviation: 14, color: colors.glow } }],
+          filter: [{ dropShadow: { offsetX: 0, offsetY: 0, standardDeviation: glow, color: colors.glow } }],
         }}>
         <Icon name={icon} size={iconSize} color={colors.tt} />
       </View>
@@ -134,11 +137,14 @@ export function EmptyState({
   title,
   text,
   action,
+  secondary,
 }: {
   icon: IconName;
   title: string;
   text?: string;
   action?: { label: string; icon?: IconName; onPress: () => void };
+  /** Друга дія — «скляна» кнопка під головною. */
+  secondary?: { label: string; icon?: IconName; onPress: () => void };
 }) {
   const { colors } = useTheme();
   return (
@@ -155,6 +161,11 @@ export function EmptyState({
       {action ? (
         <View style={styles.stateAction}>
           <Button label={action.label} icon={action.icon} onPress={action.onPress} />
+        </View>
+      ) : null}
+      {secondary ? (
+        <View style={styles.stateAction}>
+          <Button label={secondary.label} icon={secondary.icon} ghost onPress={secondary.onPress} />
         </View>
       ) : null}
     </View>
