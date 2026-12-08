@@ -4,6 +4,19 @@
 і що з цього приготувати. Продукт додається одним фото (штрихкод + назва + дата),
 нагадування приходять локально, рецепти підбирає ШІ з пріоритетом продуктів, що псуються.
 
+## 📲 Завантажити додаток (Android)
+
+**[⬇️ Завантажити FreeFridgie.apk](https://github.com/Gandrof/freefridgie-prototype/releases/latest/download/FreeFridgie.apk)**
+
+Посилання постійне й завжди веде на останню версію:
+`https://github.com/Gandrof/freefridgie-prototype/releases/latest/download/FreeFridgie.apk`
+
+1. Відкрийте посилання на Android-телефоні (Android 7+) — завантажиться `FreeFridgie.apk`.
+2. Відкрийте файл і дозвольте браузеру «встановлювати невідомі додатки».
+3. Натисніть «Встановити». Якщо Play Protect попередить — «Більше» → «Усе одно встановити».
+
+Усі версії — на сторінці [Releases](https://github.com/Gandrof/freefridgie-prototype/releases).
+
 - Дизайн — `design/fridge.html` (відтворено 1:1), логіка — `FreeFridgie_SPEC.md`.
 - Рішення щодо розбіжностей і доповнень до дизайну — `docs/DECISIONS.md`.
 - Стартова інструкція пакета — `docs/STARTER.md`.
