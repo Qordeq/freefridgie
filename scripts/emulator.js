@@ -57,7 +57,8 @@ async function main() {
 
   const installed = adb('-s', serial, 'shell', 'pm', 'path', PACKAGE).stdout.includes('package:');
   if (!installed || reinstall) {
-    if (!fs.existsSync(APK)) stop(`Немає файлу ${APK}. Завантажте APK зі сторінки Releases.`);
+    if (!fs.existsSync(APK))
+      stop(`Немає файлу ${APK}. Зберіть APK для емулятора: npx eas-cli build -p android --profile emulator`);
     console.log('Встановлюю FreeFridgie…');
     const result = adb('-s', serial, 'install', '-r', APK);
     if (result.status !== 0) stop(`Не вдалося встановити APK:\n${result.stdout}${result.stderr}`);
