@@ -5,7 +5,7 @@ export function groqConfigured(): boolean {
   return Boolean(Deno.env.get('GROQ_API_KEY') && Deno.env.get('GROQ_RECIPES_MODEL'));
 }
 
-export async function groqRecipes(prompt: string): Promise<unknown[]> {
+export async function groqRecipes(prompt: string, timeoutMs: number): Promise<unknown[]> {
   const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -25,9 +25,9 @@ export async function groqRecipes(prompt: string): Promise<unknown[]> {
         { role: 'user', content: prompt },
       ],
     }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new Error(`groq ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`groq ${res.status}`), { status: res.status });
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return parseRecipesJson(data.choices?.[0]?.message?.content) ?? [];
 }
