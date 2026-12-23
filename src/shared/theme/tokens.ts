@@ -142,6 +142,18 @@ export const fixed = {
   transparent: 'transparent',
 } as const;
 
+/**
+ * Мітки власників у спільному холодильнику: однакові в усіх темах і не схожі на кольори
+ * терміну (червоний / жовтий / зелений). Доповнення до дизайну.
+ */
+export const ownerColors = {
+  mine: '#5AB6FF',
+  others: ['#B08CFF', '#FF8FD0', '#D8A878', '#D3E36A'],
+  /** учасник уже вийшов із холодильника */
+  unknown: '#A9B4BE',
+  text: '#0B1A26',
+} as const;
+
 /** Зразки для перемикача тем (THC у прототипі): [акцент, фон]. */
 export const themeSwatches: Record<ThemeName, [string, string]> = {
   chrome: ['#7FD0FF', '#07111A'],

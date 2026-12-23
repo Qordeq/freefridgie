@@ -62,4 +62,21 @@ describe('catalog', () => {
         expect(Object.keys(tips.categories[c])).toEqual(['where', 'howLong', 'keepFresh']);
     }
   });
+
+  it.each([
+    ['Сироп кленовий', null],
+    ['Ковбаса сирокопчена', null],
+    ['Кальмари сирі', null],
+    ['Куркума мелена', null],
+    ['Високобілковий йогурт', 'yogurt'],
+    ['Peanut butter', null],
+    ['Сік томатний', 'juice'],
+    ['Кетчуп томатний', 'ketchup'],
+    ['Моркви', 'carrot'],
+    ['Сирок плавлений', 'cheese'],
+    ['Філе курки', 'chicken'],
+    ['Помідори', 'tomato'],
+  ])('схожі слова не плутає: %s → %s', (name, kind) => {
+    expect(detectKind(name)).toBe(kind);
+  });
 });

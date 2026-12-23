@@ -5,6 +5,7 @@ import type { SyncDb } from '@/services/db/types';
 import { normalizeBarcode, parseIsoDate } from '@/shared/lib';
 
 import {
+  NAME_MAX,
   QUANTITY_MAX,
   QUANTITY_MIN,
   zoneOfShelf,
@@ -44,7 +45,7 @@ type Draft = Pick<Product, 'name' | 'expiresOn' | 'quantity' | 'barcode' | 'zone
 
 /** Інваріанти продукту — ті самі, що й CHECK-обмеження в SQLite, але з людськими помилками. */
 function validate(p: Draft): Draft {
-  const name = p.name.trim();
+  const name = [...p.name.trim()].slice(0, NAME_MAX).join('').trim();
   if (!name) throw new ProductValidationError('name');
   if (!Number.isInteger(p.quantity) || p.quantity < QUANTITY_MIN || p.quantity > QUANTITY_MAX) {
     throw new ProductValidationError('quantity');

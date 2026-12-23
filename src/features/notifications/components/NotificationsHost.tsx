@@ -7,6 +7,7 @@ import { configureNotifications, onNotificationOpened } from '@/services/notific
 import { requestNotificationPermission } from '@/services/permissions/permissions';
 import { toast } from '@/shared/ui';
 
+import { warnIfExpiresSoon } from '../afterProductAdded';
 import { useReminderSync } from '../hooks/useReminderSync';
 import { usePermissionPrompt } from '../model/permissionPromptStore';
 
@@ -21,7 +22,7 @@ export const formatHour = (h: number) => `${String(h).padStart(2, '0')}:00`;
 export function NotificationsHost() {
   const { t, i18n } = useTranslation();
   const resync = useReminderSync();
-  const name = usePermissionPrompt((s) => s.name);
+  const product = usePermissionPrompt((s) => s.product);
   const hide = usePermissionPrompt((s) => s.hide);
   const hour = useSettingsStore((s) => s.reminderHour);
   const setAsked = useSettingsStore((s) => s.setNotificationsAsked);
@@ -48,6 +49,11 @@ export function NotificationsHost() {
     if (state === 'granted') {
       toast(t('reminders.enabled'), { icon: 'bell' });
       resync();
+      // Перший продукт: дозволу ще не було, тож попередження про нього показуємо тепер.
+      if (product)
+        await warnIfExpiresSoon(product).catch((e: unknown) =>
+          console.error('[notifications] first warning', e),
+        );
     } else {
       toast(t('reminders.blocked'), { icon: 'alert', tone: 'er' });
     }
@@ -59,6 +65,11 @@ export function NotificationsHost() {
   };
 
   return (
-    <PermissionSheet name={name} time={formatHour(hour)} onAccept={() => void accept()} onLater={later} />
+    <PermissionSheet
+      name={product?.name ?? null}
+      time={formatHour(hour)}
+      onAccept={() => void accept()}
+      onLater={later}
+    />
   );
 }

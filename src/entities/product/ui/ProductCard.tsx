@@ -10,21 +10,24 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import type { OwnerMark } from '@/entities/fridge';
 import { fixed, fontSize, motion, radius, size, useTheme } from '@/shared/theme';
-import { AppText, Pill, Tile } from '@/shared/ui';
+import { AppText, OwnerBadge, Pill, Tile } from '@/shared/ui';
 
 import type { ProductView } from './useProductView';
 
 /**
  * .it — картка продукту на полиці (112×140): плитка з іконкою, назва, пігулка терміну,
- * бейдж «!»/цифра для простроченого й ≤3 днів. Чужий — пунктирна рамка.
+ * бейдж «!»/цифра для простроченого й ≤3 днів. owner — мітка власника (спільний холодильник).
  */
 export function ProductCard({
   view,
+  owner,
   isNew,
   index = 0,
 }: {
   view: ProductView;
+  owner?: OwnerMark | null;
   isNew?: boolean;
   index?: number;
 }) {
@@ -48,6 +51,11 @@ export function ProductCard({
       {isNew ? <NewGlow /> : null}
       {badge ? <Badge tone={tone} text={badge} /> : null}
       <Tile icon={view.glyph} tone={tone} solid />
+      {owner ? (
+        <View style={styles.owner}>
+          <OwnerBadge {...owner} />
+        </View>
+      ) : null}
       <AppText weight="bold" numberOfLines={1}>
         {view.name}
       </AppText>
@@ -110,6 +118,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.glass,
     gap: 8,
   },
+  // Праворуч від плитки, нижче бейджа терміну.
+  owner: { position: 'absolute', top: 28, right: 10 },
   bd: {
     position: 'absolute',
     top: -8,

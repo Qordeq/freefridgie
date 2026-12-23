@@ -11,13 +11,14 @@ import {
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import type { OwnerMark } from '@/entities/fridge';
 import { ProductCard, type Product, type ProductView, type Shelf } from '@/entities/product';
 import { fixed, fontSize, radius, size, space, useTheme } from '@/shared/theme';
 import { AppText, Icon } from '@/shared/ui';
 
 import type { ShelfDrag } from '../hooks/useShelfDrag';
 
-export type ShelfItem = { product: Product; view: ProductView };
+export type ShelfItem = { product: Product; view: ProductView; owner?: OwnerMark | null };
 
 /**
  * Полиця: заголовок .shh (іконка, назва, кількість), горизонтальний ряд .rw
@@ -132,18 +133,20 @@ function DraggableCard({
   });
   const gesture = useCompetingGestures(pan, tap);
   const v = item.view;
+  const owner = item.owner;
+  const ownerLabel = owner ? `, ${owner.mine ? t('owners.mine') : (owner.name ?? t('owners.former'))}` : '';
 
   return (
     <GestureDetector gesture={gesture}>
       <View
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`${v.name}, ${v.label}`}
+        accessibilityLabel={`${v.name}, ${v.label}${ownerLabel}`}
         accessibilityHint={t('inventory.dragHint')}
         accessibilityActions={[{ name: 'activate' }]}
         onAccessibilityAction={() => onOpen(id)}
         style={drag.draggingId === id ? styles.ghost : null}>
-        <ProductCard view={v} isNew={isNew} index={index} />
+        <ProductCard view={v} owner={owner} isNew={isNew} index={index} />
       </View>
     </GestureDetector>
   );
@@ -158,7 +161,7 @@ export function DragOverlay({ drag, item }: { drag: ShelfDrag; item: ShelfItem |
   if (!item) return null;
   return (
     <Animated.View pointerEvents="none" style={[styles.overlay, st]}>
-      <ProductCard view={item.view} />
+      <ProductCard view={item.view} owner={item.owner} />
     </Animated.View>
   );
 }

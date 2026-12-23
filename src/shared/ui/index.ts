@@ -2,6 +2,7 @@ export { AppText } from './AppText';
 export { AppBackground } from './AppBackground';
 export { Glass } from './Glass';
 export { Icon, ICON_NAMES, type IconName } from './Icon';
+export { OwnerBadge } from './OwnerBadge';
 export { Screen } from './Screen';
 export {
   Button,

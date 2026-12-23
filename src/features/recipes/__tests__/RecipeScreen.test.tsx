@@ -20,6 +20,10 @@ jest.mock('@/entities/product', () => ({
   useActiveProducts: () => ({ products: mockProducts, error: undefined, loaded: true }),
   getProductRepository: () => ({ markConsumed: mockMarkConsumed }),
 }));
+jest.mock('@/entities/fridge/hooks/useFridges', () => ({
+  useFridges: () => ({ fridges: [{ id: 'dorm', isPersonal: false }], loaded: true }),
+}));
+jest.mock('@/features/account', () => ({ useAccount: () => ({ id: 'me' }) }));
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
   useFocusEffect: jest.fn(),

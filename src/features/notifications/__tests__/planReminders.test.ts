@@ -104,13 +104,13 @@ describe('reminderContent', () => {
 
   it('тексти SPEC §9 для одного продукту', () => {
     expect(reminderContent(one('Йогурт', 2), t, 'uk').title).toBe(
-      'Йогурт зіпсується через 2 дні — подивіться рецепти',
+      'Йогурт: термін спливає через 2 дні — подивіться рецепти',
     );
     expect(reminderContent(one('Йогурт', 5), t, 'uk').title).toBe(
-      'Йогурт зіпсується через 5 днів — подивіться рецепти',
+      'Йогурт: термін спливає через 5 днів — подивіться рецепти',
     );
-    expect(reminderContent(one('Сир', 1), t, 'uk').title).toBe('Сир псується завтра');
-    expect(reminderContent(one('сиру', 0), t, 'uk').title).toBe('Сьогодні останній день для сиру');
+    expect(reminderContent(one('Сир', 1), t, 'uk').title).toBe('Сир: термін спливає завтра');
+    expect(reminderContent(one('Яйця', 0), t, 'uk').title).toBe('Яйця: сьогодні останній день');
   });
 
   it('дайджест: «Завтра псуються: сир, молоко і ще 1»', () => {

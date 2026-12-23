@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { getProductRepository, useActiveProducts } from '@/entities/product';
+import { getProductRepository } from '@/entities/product';
 import type { Recipe } from '@/entities/recipe';
 import { getShoppingRepository } from '@/features/shopping-list';
 import { featureFlags } from '@/shared/config';
@@ -26,6 +26,7 @@ import { CookedSheet } from '../components/CookedSheet';
 import { HEART } from '../components/RecipeCard';
 import { RecipeBackground } from '../components/RecipeBackground';
 import { useRecipe } from '../hooks/useRecipe';
+import { useRecipeProducts } from '../hooks/useRecipeProducts';
 import { useRecipeView } from '../hooks/useRecipeView';
 import { useFavorites, useIsFavorite } from '../model/favoritesStore';
 
@@ -52,7 +53,7 @@ export function RecipeScreen() {
 function RecipeDetail({ recipe }: { recipe: Recipe }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { products } = useActiveProducts();
+  const { products } = useRecipeProducts();
   const today = useToday();
   const view = useRecipeView(products, today)(recipe);
   const favorite = useIsFavorite(recipe.id);

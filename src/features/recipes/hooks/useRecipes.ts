@@ -1,25 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { useActiveProducts } from '@/entities/product';
 import type { Recipe, RecipeProduct } from '@/entities/recipe';
 import { useSettingsStore } from '@/features/settings';
 import { isOnline } from '@/services/network/useIsOnline';
 import { useToday } from '@/shared/lib';
 
-import { readCache, readLatestCache, writeCache } from '../model/recipeCache';
+import { readCache, useLatestCache, writeCache } from '../model/recipeCache';
 import { MIN_PRODUCTS, recipeProductsOf, recipesCacheKey } from '../model/recipeInputs';
 import { failureOf, RecipeError, type RecipeFailure, type RecipeRequest } from '../services/recipeProvider';
 import { getRecipeProvider } from '../services/recipeProviderRegistry';
+
+import { useRecipeProducts } from './useRecipeProducts';
 
 /** Максимум назв у exclude (бекенд приймає 20). */
 const EXCLUDE_LIMIT = 20;
 
 export type RecipesStatus =
   | { kind: 'loadingProducts' }
-  | { kind: 'needMore' }
+  /** othersHidden — продуктів замало, бо вибрано «Лише мої». */
+  | { kind: 'needMore'; othersHidden: boolean }
   | { kind: 'loading' }
-  /** saved — offline-кеш іншого складу («Збережені рецепти»). */
-  | { kind: 'ready'; recipes: Recipe[]; saved: boolean }
+  /**
+   * saved — кеш іншого складу: рецепти для поточного ще підбираються (updating)
+   * або їх не вдалося отримати (failure).
+   */
+  | { kind: 'ready'; recipes: Recipe[]; saved: false }
+  | { kind: 'ready'; recipes: Recipe[]; saved: true; updating: boolean; failure: RecipeFailure | null }
   | { kind: 'error'; failure: RecipeFailure };
 
 async function fetchRecipes(request: RecipeRequest): Promise<Recipe[]> {
@@ -29,15 +35,18 @@ async function fetchRecipes(request: RecipeRequest): Promise<Recipe[]> {
 
 /**
  * Рецепти для поточного складу (SPEC §10.2, §10.5): кеш MMKV як initialData,
- * запит — лише якщо для складу ще немає кешу; offline → останній кеш або «Немає зв'язку».
+ * запит — лише якщо для складу ще немає кешу; поки його немає (завантаження, збій, offline) —
+ * останній кеш. active — екран відкрито: у фоні не генеруємо, щоб кожен доданий продукт
+ * не витрачав ліміт ШІ.
  */
-export function useRecipes() {
-  const { products, loaded } = useActiveProducts();
+export function useRecipes(active: boolean) {
+  const { products, loaded, othersHidden } = useRecipeProducts();
   const today = useToday();
   const pantry = useSettingsStore((s) => s.pantry);
   const maxMissing = useSettingsStore((s) => s.maxMissing);
   const maxTimeMinutes = useSettingsStore((s) => s.maxTimeMinutes);
   const queryClient = useQueryClient();
+  const latest = useLatestCache();
 
   const items: RecipeProduct[] = recipeProductsOf(products, today);
   const key = recipesCacheKey(items, maxMissing, maxTimeMinutes);
@@ -54,10 +63,11 @@ export function useRecipes() {
     queryKey: ['recipes', key],
     queryFn: async () => {
       const recipes = await fetchRecipes(request([]));
-      writeCache(key, recipes);
+      // Порожню відповідь не зберігаємо: вона стерла б попередні рецепти й лишилася б назавжди.
+      if (recipes.length > 0) writeCache(key, recipes);
       return recipes;
     },
-    enabled: loaded && enough,
+    enabled: active && loaded && enough,
     staleTime: Infinity,
     initialData: () => readCache(key)?.recipes,
     initialDataUpdatedAt: () => readCache(key)?.savedAt,
@@ -76,13 +86,16 @@ export function useRecipes() {
 
   let status: RecipesStatus;
   if (!loaded) status = { kind: 'loadingProducts' };
-  else if (!enough) status = { kind: 'needMore' };
+  else if (!enough) status = { kind: 'needMore', othersHidden };
   else if (query.data) status = { kind: 'ready', recipes: query.data, saved: false };
-  else if (query.isError) {
-    const failure = failureOf(query.error);
-    const latest = failure === 'network' ? readLatestCache() : null;
-    status = latest ? { kind: 'ready', recipes: latest.recipes, saved: true } : { kind: 'error', failure };
-  } else status = { kind: 'loading' };
+  else {
+    // Під час повторної спроби (isFetching) попередня помилка вже не актуальна.
+    const failure = query.isError && !query.isFetching ? failureOf(query.error) : null;
+    const recipes = latest?.recipes ?? [];
+    if (recipes.length > 0) status = { kind: 'ready', recipes, saved: true, updating: !failure, failure };
+    else if (failure) status = { kind: 'error', failure };
+    else status = { kind: 'loading' };
+  }
 
   return {
     status,

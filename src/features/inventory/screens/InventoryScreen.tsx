@@ -5,8 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 
 import { useActiveProducts, useProductView, type Zone } from '@/entities/product';
-import { fitShelf, useFridgeLayout, useShelves } from '@/entities/fridge';
-import { FridgeSwitcher } from '@/features/fridges';
+import { fitShelf, useActiveFridgeId, useFridgeLayout, useShelves } from '@/entities/fridge';
+import { FridgeSwitcher, useProductOwners } from '@/features/fridges';
 import { useToday } from '@/shared/lib';
 import { fontSize, size, space, useTheme } from '@/shared/theme';
 import {
@@ -43,13 +43,18 @@ export function InventoryScreen() {
   const today = useToday();
   const { products, loaded } = useActiveProducts();
   const toView = useProductView();
+  const ownerOf = useProductOwners(useActiveFridgeId());
   const { zone, setZone, newId, clearNew } = useInventoryUi();
   const layout = useFridgeLayout();
   const zoneShelves = useShelves();
   const [searchOpen, setSearchOpen] = useState(false);
   const mover = useMoveProduct();
 
-  const all: ShelfItem[] = products.map((p) => ({ product: p, view: toView(p, today) }));
+  const all: ShelfItem[] = products.map((p) => ({
+    product: p,
+    view: toView(p, today),
+    owner: ownerOf(p),
+  }));
   const counts = {
     total: all.length,
     expired: all.filter((i) => i.view.days !== null && i.view.days < 0).length,

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ProductScope } from '@/entities/product';
 import { zustandStorage } from '@/services/storage/mmkv';
 import type { Language } from '@/shared/i18n';
 import type { ThemeName } from '@/shared/theme';
@@ -16,7 +17,9 @@ export type Settings = {
   leadDays: number;
   notificationsEnabled: boolean;
   remindersEnabled: boolean;
-  instantWarnings: boolean;
+  /** Спільний холодильник: про чиї продукти нагадувати й з чиїх підбирати рецепти. */
+  reminderScope: ProductScope;
+  recipeScope: ProductScope;
   theme: ThemeName;
   language: Language;
   onboarded: boolean;
@@ -28,8 +31,10 @@ type Actions = {
   setTheme: (theme: ThemeName) => void;
   setLanguage: (language: Language) => void;
   setLeadDays: (days: number) => void;
-  setFlag: (key: 'notificationsEnabled' | 'remindersEnabled' | 'instantWarnings', value: boolean) => void;
+  setFlag: (key: 'notificationsEnabled' | 'remindersEnabled', value: boolean) => void;
   setReminderHour: (hour: number) => void;
+  setReminderScope: (scope: ProductScope) => void;
+  setRecipeScope: (scope: ProductScope) => void;
   setNotificationsAsked: () => void;
   completeOnboarding: () => void;
 };
@@ -48,7 +53,8 @@ export const defaultSettings: Settings = {
   leadDays: 2,
   notificationsEnabled: true,
   remindersEnabled: true,
-  instantWarnings: false,
+  reminderScope: 'all',
+  recipeScope: 'all',
   theme: 'chrome',
   language: 'uk',
   onboarded: false,
@@ -67,6 +73,8 @@ export const useSettingsStore = create<Settings & Actions>()(
       },
       setFlag: (key, value) => set({ [key]: value } as Pick<Settings, typeof key>),
       setReminderHour: (hour) => set({ reminderHour: ((Math.round(hour) % 24) + 24) % 24 }),
+      setReminderScope: (reminderScope) => set({ reminderScope }),
+      setRecipeScope: (recipeScope) => set({ recipeScope }),
       setNotificationsAsked: () => set({ notificationsAsked: true }),
       completeOnboarding: () => set({ onboarded: true }),
     }),

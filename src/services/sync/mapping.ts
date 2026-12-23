@@ -46,11 +46,14 @@ export function toIso(value: string | null | undefined): string | null {
   return Number.isNaN(d.getTime()) ? value : d.toISOString();
 }
 
+/** Сервер приймає назви до 80 символів; задовга (зі старої версії) зупинила б усю відправку. */
+const remoteName = (name: string) => [...name].slice(0, 80).join('');
+
 export function productToRemote(p: LocalProduct): RemoteProduct {
   return {
     id: p.id,
     fridge_id: p.fridgeId ?? '',
-    name: p.name,
+    name: remoteName(p.name),
     category: p.category,
     barcode: p.barcode,
     expires_on: p.expiresOn,

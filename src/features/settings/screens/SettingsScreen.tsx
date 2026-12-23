@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useFridges } from '@/entities/fridge';
+import type { ProductScope } from '@/entities/product';
 import { AccountRow } from '@/features/account';
 import { useShoppingItems } from '@/features/shopping-list';
 import { openAppSettings, requestNotificationPermission } from '@/services/permissions/permissions';
@@ -36,6 +38,7 @@ export function SettingsScreen() {
   const s = useSettingsStore();
   const hour = `${String(s.reminderHour).padStart(2, '0')}:00`;
   const [permission, recheck] = useNotificationPermission();
+  const hasShared = useFridges().fridges.some((f) => !f.isPersonal);
   const [hourOpen, setHourOpen] = useState(false);
 
   // «Сповіщення» = майстер-перемикач + системний дозвіл (рішення 11).
@@ -54,13 +57,12 @@ export function SettingsScreen() {
     key === 'notificationsEnabled' ? void setNotifications(v) : s.setFlag(key, v);
 
   const toggles: {
-    key: 'notificationsEnabled' | 'remindersEnabled' | 'instantWarnings';
+    key: 'notificationsEnabled' | 'remindersEnabled';
     icon: IconName;
     label: string;
   }[] = [
     { key: 'notificationsEnabled', icon: 'bell', label: t('settings.notifications') },
     { key: 'remindersEnabled', icon: 'clock', label: t('settings.reminderAt', { time: hour }) },
-    { key: 'instantWarnings', icon: 'bolt', label: t('settings.instant') },
   ];
 
   return (
@@ -129,6 +131,18 @@ export function SettingsScreen() {
             onPlus={() => s.setLeadDays(Math.min(LEAD_MAX, s.leadDays + 1))}
           />
         </FieldRow>
+
+        {/* Вибір має сенс, лише коли є спільний холодильник. */}
+        {hasShared ? (
+          <>
+            <ScopePicker title={t('settings.scope')} value={s.reminderScope} onChange={s.setReminderScope} />
+            <ScopePicker
+              title={t('settings.recipeScope')}
+              value={s.recipeScope}
+              onChange={s.setRecipeScope}
+            />
+          </>
+        ) : null}
       </ScrollView>
       <ReminderHourSheet
         visible={hourOpen}
@@ -137,6 +151,34 @@ export function SettingsScreen() {
         onClose={() => setHourOpen(false)}
       />
     </Screen>
+  );
+}
+
+/** «Лише мої / Усі» для спільного холодильника. */
+function ScopePicker({
+  title,
+  value,
+  onChange,
+}: {
+  title: string;
+  value: ProductScope;
+  onChange: (scope: ProductScope) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <View style={styles.sectionGap}>
+        <SectionHeader>{title}</SectionHeader>
+      </View>
+      <Segmented<ProductScope>
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: 'mine', label: t('settings.scopeMine'), icon: 'user' },
+          { value: 'all', label: t('settings.scopeAll'), icon: 'users' },
+        ]}
+      />
+    </>
   );
 }
 

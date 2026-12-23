@@ -38,13 +38,19 @@ export function CameraScreen() {
   useFocusEffect(
     useCallback(() => {
       setFocused(true);
+      // Повернулися з «Розпізнано» (зокрема системною кнопкою «Назад») — знімаємо заново.
+      if (useAddFlow.getState().state.step === 'review') dispatch({ type: 'start' });
       return () => setFocused(false);
-    }, []),
+    }, [dispatch]),
   );
 
-  // Кожне відкриття камери — новий процес додавання.
+  // Кожне відкриття камери — новий процес додавання. Камеру закрили під час розпізнавання —
+  // процес скасовано: запізніла відповідь не має відкрити «Розпізнано» поверх іншого екрана.
   useEffect(() => {
     dispatch({ type: 'start' });
+    return () => {
+      dispatch({ type: 'cancel' });
+    };
   }, [dispatch]);
 
   // Системний запит дозволу — один раз, якщо ще не питали.

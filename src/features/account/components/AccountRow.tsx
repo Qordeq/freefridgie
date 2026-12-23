@@ -1,7 +1,8 @@
+import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { AppText, Button, FieldRow, Icon, SearchField, Sheet, Tile, toast } from '@/shared/ui';
@@ -9,6 +10,15 @@ import { AppText, Button, FieldRow, Icon, SearchField, Sheet, Tile, toast } from
 import { useAccount } from '../hooks/useAccount';
 import { signOut, updateDisplayName } from '../model/auth';
 import { syncNow, useSyncStore } from '../model/syncService';
+
+const SIGN_OUT_SYNC_MS = 10_000;
+
+/** Синхронізувати перед виходом; false — не вдалося або задовго. */
+const syncBeforeSignOut = (): Promise<boolean> =>
+  Promise.race([
+    syncNow(),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), SIGN_OUT_SYNC_MS)),
+  ]);
 
 /** Перший рядок профілю: «Анонімно» → вхід, або ім'я / пошта → панель акаунта. */
 export function AccountRow() {
@@ -72,7 +82,7 @@ function AccountSheet({
         ? t('account.syncError')
         : last
           ? t('account.syncedAt', {
-              time: new Date(last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              time: format(new Date(last), 'HH:mm'),
             })
           : t('account.notSynced');
 
@@ -86,10 +96,19 @@ function AccountSheet({
     if (ok) void syncNow();
   };
 
-  const logout = async () => {
+  const leave = async () => {
     onClose();
     await signOut();
     toast(t('account.signedOut'), { icon: 'out' });
+  };
+
+  // Вихід стирає локальні дані, тож спершу відправляємо останні зміни на сервер.
+  const logout = async () => {
+    if (await syncBeforeSignOut()) return leave();
+    Alert.alert(t('account.signOutUnsynced'), t('account.signOutUnsyncedText'), [
+      { text: t('fridges.cancel'), style: 'cancel' },
+      { text: t('account.signOut'), style: 'destructive', onPress: () => void leave() },
+    ]);
   };
 
   return (

@@ -58,6 +58,7 @@ describe('SupabaseRecipeProvider', () => {
 
   it.each([
     [new FunctionsHttpError({ status: 429 }), 'limit'],
+    [new FunctionsHttpError({ status: 503 }), 'busy'],
     [new FunctionsHttpError({ status: 400 }), 'server'],
     [new FunctionsFetchError({}), 'network'],
   ])('помилка %# → %s', async (error, kind) => {
