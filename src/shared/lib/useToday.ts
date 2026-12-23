@@ -1,4 +1,4 @@
-import { startOfDay } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -14,7 +14,8 @@ export function useToday(): Date {
   useEffect(() => {
     const refresh = () => setIso(toIsoDate(new Date()));
     const now = new Date();
-    const msToMidnight = startOfDay(now).getTime() + 86_400_000 - now.getTime() + 1000;
+    // addDays, а не +24 год: у день переведення годинника доба триває 23 або 25 годин.
+    const msToMidnight = addDays(startOfDay(now), 1).getTime() - now.getTime() + 1000;
     const timer = setTimeout(refresh, msToMidnight);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
     return () => {

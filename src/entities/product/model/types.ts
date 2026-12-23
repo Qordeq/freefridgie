@@ -51,5 +51,8 @@ export function zoneOfShelf(shelf: Shelf): Zone {
   return SHELVES_BY_ZONE.freezer.includes(shelf) ? 'freezer' : 'fridge';
 }
 
+/** Довжина назви (CHECK на сервері): довша назва зупинила б синхронізацію. */
+export const NAME_MAX = 80;
+
 export const QUANTITY_MIN = 1;
 export const QUANTITY_MAX = 9;

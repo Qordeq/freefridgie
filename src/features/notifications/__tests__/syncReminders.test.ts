@@ -59,7 +59,7 @@ describe('syncReminders', () => {
     expect(mocked.scheduleNotificationAsync).toHaveBeenCalledTimes(3);
     expect(mocked.scheduleNotificationAsync).toHaveBeenNthCalledWith(1, {
       content: {
-        title: 'Молоко зіпсується через 2 дні — подивіться рецепти',
+        title: 'Молоко: термін спливає через 2 дні — подивіться рецепти',
         body: undefined,
         data: { url: 'freefridgie://recipes?focus=m', productId: 'm' },
       },

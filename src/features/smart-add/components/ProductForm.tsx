@@ -10,6 +10,7 @@ import {
   freshnessView,
   getProductRepository,
   guessCategory,
+  NAME_MAX,
   productProfile,
   QUANTITY_MAX,
   QUANTITY_MIN,
@@ -134,7 +135,7 @@ export function ProductForm({
     setName(v);
     setErrors((e) => ({ ...e, name: false }));
     setSuggestions(getProductRepository().suggestNames(v));
-    const guessed = touched.category ? category : (guessCategory(v) ?? category);
+    const guessed = touched.category ? category : (guessCategory(v) ?? initial.category ?? 'other');
     if (!touched.category) setCategory(guessed);
     applyAuto(v, guessed);
   };
@@ -215,6 +216,7 @@ export function ProductForm({
                 placeholderTextColor={colors.tm}
                 accessibilityLabel={t('camera.name')}
                 autoCapitalize="sentences"
+                maxLength={NAME_MAX}
                 returnKeyType="done"
                 autoFocus={nameHint !== undefined && !name}
                 style={[styles.input, { color: colors.t }]}

@@ -20,6 +20,7 @@ import {
   type Product,
   type ProductView,
 } from '@/entities/product';
+import { fitShelf, useFridgeLayout } from '@/entities/fridge';
 import { useToday } from '@/shared/lib';
 import { useTheme } from '@/shared/theme';
 import { EmptyState, HeaderRow, Icon, Loader, Screen, ScreenTitle } from '@/shared/ui';
@@ -65,6 +66,7 @@ export function AlertsScreen() {
 
 function AlertRow({ product, view, index }: { product: Product; view: ProductView; index: number }) {
   const { t } = useTranslation();
+  const layout = useFridgeLayout();
   const d = view.days ?? 0;
   const title =
     d < 0
@@ -78,7 +80,7 @@ function AlertRow({ product, view, index }: { product: Product; view: ProductVie
     <ProductRow
       view={view}
       title={title}
-      subtitle={t(`shelves.${product.shelf}`)}
+      subtitle={t(`shelves.${fitShelf(product.shelf, layout)}`)}
       alert
       index={index}
       onPress={() => router.push({ pathname: '/product/[id]', params: { id: product.id } })}

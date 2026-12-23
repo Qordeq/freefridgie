@@ -7,6 +7,10 @@ import { ThemeProvider } from '@/shared/theme';
 import { InventorySearch } from '../components/InventorySearch';
 import type { ShelfItem } from '../components/ShelfSection';
 
+jest.mock('@/entities/fridge/hooks/useFridges', () => ({
+  useFridgeLayout: () => ({ shelves: 3, door: true, drawers: 2 }),
+}));
+
 initI18n('uk');
 
 function item(id: string, name: string, category: Product['category']): ShelfItem {

@@ -45,6 +45,12 @@ describe('arrangeRecipes', () => {
     expect(out.map((r) => r.id)).toEqual(['old', 'a']);
   });
 
+  it('обраний рецепт підібрано знову → показує нову версію з теперішніми продуктами', () => {
+    const stale = recipe('a', { usesProductIds: ['eaten'] });
+    const out = arrangeRecipes({ recipes: [a], favorites: [stale], filter: 'all', query: '' });
+    expect(out).toEqual([a]);
+  });
+
   it('?focus=<productId> піднімає рецепти з цим продуктом', () => {
     const out = arrangeRecipes({
       recipes: [a, b, c],

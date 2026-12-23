@@ -15,16 +15,25 @@ function ai(): GoogleGenAI {
   return client;
 }
 
-const scanModel = () => Deno.env.get('GEMINI_SCAN_MODEL') ?? 'gemini-3.5-flash-lite';
+/** Основна й запасна моделі розпізнавання. */
+export const scanModels = () => ({
+  main: Deno.env.get('GEMINI_SCAN_MODEL') ?? 'gemini-3.5-flash-lite',
+  backup: Deno.env.get('GEMINI_SCAN_BACKUP_MODEL') ?? 'gemini-3.1-flash-lite',
+});
+
+/** Пошук назви йде паралельно з фото й не має затримувати відповідь. */
+const WEB_TIMEOUT_MS = 20_000;
 
 /** Запит A: фото → дата придатності (+ назва, категорія, цифри штрихкоду). */
 export async function photoRequest(
   imageBase64: string,
   needName: boolean,
   todayIso: string,
+  model: string,
+  timeoutMs: number,
 ): Promise<PhotoData> {
   const res = await ai().models.generateContent({
-    model: scanModel(),
+    model,
     contents: [
       {
         role: 'user',
@@ -35,6 +44,7 @@ export async function photoRequest(
       },
     ],
     config: {
+      abortSignal: AbortSignal.timeout(timeoutMs),
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -65,9 +75,13 @@ export async function photoRequest(
 /** Запит B: Gemini + Google Search за штрихкодом. Назві віримо лише з джерелами. */
 export async function webRequest(barcode: string): Promise<NameHit | null> {
   const res = await ai().models.generateContent({
-    model: scanModel(),
+    model: scanModels().main,
     contents: webPrompt(barcode),
-    config: { tools: [{ googleSearch: {} }], temperature: 0 },
+    config: {
+      abortSignal: AbortSignal.timeout(WEB_TIMEOUT_MS),
+      tools: [{ googleSearch: {} }],
+      temperature: 0,
+    },
   });
   const sources = res.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
   if (sources.length === 0) return null;
@@ -75,14 +89,19 @@ export async function webRequest(barcode: string): Promise<NameHit | null> {
   return parsed?.name ? { name: parsed.name, category: parsed.category } : null;
 }
 
-const recipesModel = () => Deno.env.get('GEMINI_RECIPES_MODEL') ?? 'gemini-3.5-flash-lite';
+/** Основна й запасна моделі рецептів: перевантаження й ліміти в кожної свої. */
+export const recipesModels = () => ({
+  main: Deno.env.get('GEMINI_RECIPES_MODEL') ?? 'gemini-3.5-flash-lite',
+  backup: Deno.env.get('GEMINI_RECIPES_BACKUP_MODEL') ?? 'gemini-3.1-flash-lite',
+});
 
 /** Рецепти (SPEC §8.5): JSON-схема відповіді. Повертає сирий масив — перевіряє validateRecipes. */
-export async function recipesRequest(prompt: string): Promise<unknown[]> {
+export async function recipesRequest(prompt: string, model: string, timeoutMs: number): Promise<unknown[]> {
   const res = await ai().models.generateContent({
-    model: recipesModel(),
+    model,
     contents: prompt,
     config: {
+      abortSignal: AbortSignal.timeout(timeoutMs),
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,

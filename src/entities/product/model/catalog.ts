@@ -30,13 +30,13 @@ export const PRODUCT_KINDS = [
   'cheese',
   'milk',
   'butter',
+  'ketchup',
+  'juice',
   'tomato',
   'eggs',
   'cucumber',
   'salad',
   'carrot',
-  'ketchup',
-  'juice',
   'chicken',
   'dumplings',
   'berries',
@@ -72,7 +72,7 @@ const KINDS: Record<ProductKind, Profile & { category: Category; keywords: reado
     glyph: 'carrot',
     best: ['low'],
     category: 'vegetables',
-    keywords: ['морква', 'морков', 'carrot'],
+    keywords: ['моркв', 'морков', 'carrot'],
   },
   ketchup: { glyph: 'bottle', best: ['door'], category: 'grocery', keywords: ['кетчуп', 'ketchup'] },
   juice: { glyph: 'bottle', best: ['door', 'mid'], category: 'drinks', keywords: ['сік', 'соки', 'juice'] },
@@ -116,9 +116,16 @@ const CATEGORY_PROFILES: Record<Category, Profile> = {
   other: { glyph: 'box', best: ['mid', 'low', 'top'] },
 };
 
-/** Вид продукту за назвою (перше збігання ключового слова, без урахування регістру). */
+/**
+ * Слова, що лише схожі на ключові: сироп, сирокопчена, сиров’ялена й «сире м’ясо» — не сир,
+ * куркума — не курка, «високий» — не соки.
+ */
+const LOOKALIKES =
+  /сироп\S*|сирокопч\S*|сиров\S*|(?<!\S)сир(?:а|е|і|ий|ої|ого|их)(?!\S)|куркум\S*|\S*висок\S*|eggplant\S*|veggie\S*|peanut butter/g;
+
+/** Вид продукту за назвою (перший збіг ключового слова, без урахування регістру). */
 export function detectKind(name: string): ProductKind | null {
-  const n = name.toLocaleLowerCase('uk');
+  const n = name.toLocaleLowerCase('uk').replace(LOOKALIKES, ' ');
   return PRODUCT_KINDS.find((k) => KINDS[k].keywords.some((w) => n.includes(w))) ?? null;
 }
 

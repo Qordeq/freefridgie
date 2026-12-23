@@ -49,7 +49,9 @@ export function arrangeRecipes({
   focus?: string;
 }): Recipe[] {
   const favIds = new Set(favorites.map((r) => r.id));
-  const merged = [...favorites, ...recipes.filter((r) => !favIds.has(r.id))];
+  // Обраний рецепт, який підібрано знову, показуємо в новій версії: у старій — продукти, яких уже немає.
+  const fresh = new Map(recipes.map((r) => [r.id, r]));
+  const merged = [...favorites.map((r) => fresh.get(r.id) ?? r), ...recipes.filter((r) => !favIds.has(r.id))];
   const rank = (r: Recipe) => (focus && r.usesProductIds.includes(focus) ? 0 : favIds.has(r.id) ? 1 : 2);
   return merged
     .map((r, i) => ({ r, i }))

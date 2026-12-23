@@ -28,7 +28,10 @@ export function useMoveProduct() {
     if (p.shelf === shelf) return;
     getProductRepository().move(p.id, shelf);
     const profile = productProfile(p.name, p.category);
-    if (isGoodShelf(profile, shelf)) {
+    // Краща з наявних у цьому холодильнику (розкладка може не мати, напр., дверцят).
+    const bestZone = zoneOfShelf(profile.best[0] ?? 'mid');
+    const best = bestShelf(profile, bestZone, shelves[bestZone]);
+    if (isGoodShelf(profile, shelf) || best === shelf) {
       setAdvice(null);
       toast(t('product.goodSpot', { shelf: t(`shelves.${shelf}`) }));
       return;
@@ -37,12 +40,7 @@ export function useMoveProduct() {
       id: p.id,
       title: t('product.betterSpot', { name: p.name }),
       text: t(`tips.${profile.tipsKey}.where`),
-      // Краща з наявних у цьому холодильнику (розкладка може не мати, напр., дверцят).
-      best: bestShelf(
-        profile,
-        zoneOfShelf(profile.best[0] ?? 'mid'),
-        shelves[zoneOfShelf(profile.best[0] ?? 'mid')],
-      ),
+      best,
     });
   };
 

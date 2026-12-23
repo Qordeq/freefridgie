@@ -55,7 +55,7 @@ export async function scheduleAt(n: LocalNotification, at: Date): Promise<void> 
   });
 }
 
-/** Миттєве сповіщення (рішення 11 «Миттєві попередження»). */
+/** Показати сповіщення одразу (щойно доданий продукт псується сьогодні/завтра). */
 export async function presentNow(n: LocalNotification): Promise<void> {
   if (!supported) return;
   await Notifications.scheduleNotificationAsync({

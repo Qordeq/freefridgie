@@ -21,6 +21,7 @@ export {
   type FreshnessTone,
   type FreshnessView,
 } from './model/freshness';
+export { productsInScope, type ProductScope } from './model/scope';
 export * from './model/types';
 export {
   createProductRepository,

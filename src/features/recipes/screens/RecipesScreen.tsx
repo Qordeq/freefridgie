@@ -1,9 +1,8 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { useActiveProducts } from '@/entities/product';
 import type { Recipe } from '@/entities/recipe';
 import { useToday } from '@/shared/lib';
 import { useTheme } from '@/shared/theme';
@@ -24,10 +23,11 @@ import {
 
 import { RecipeCard } from '../components/RecipeCard';
 import { useRecipes, type RecipesStatus } from '../hooks/useRecipes';
+import { useRecipeProducts } from '../hooks/useRecipeProducts';
 import { useRecipeView } from '../hooks/useRecipeView';
 import { useFavorites } from '../model/favoritesStore';
 import { arrangeRecipes, RECIPE_FILTERS, type RecipeFilter } from '../model/recipeList';
-import { failureOf } from '../services/recipeProvider';
+import { failureOf, type RecipeFailure } from '../services/recipeProvider';
 
 /**
  * «Що приготувати» (дизайн: isRecipes). Стани (немає продуктів, завантаження, offline, ліміт,
@@ -39,10 +39,10 @@ export function RecipesScreen() {
   const { focus } = useLocalSearchParams<{ focus?: string }>();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<RecipeFilter>('all');
-  const { status, retry, more, moreLoading } = useRecipes();
+  const { status, retry, more, moreLoading } = useRecipes(useIsFocused());
   const favorites = useFavorites((s) => s.items);
   const toggleFavorite = useFavorites((s) => s.toggle);
-  const { products } = useActiveProducts();
+  const { products } = useRecipeProducts();
   const today = useToday();
   const viewOf = useRecipeView(products, today);
 
@@ -74,9 +74,7 @@ export function RecipesScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled">
         {status.kind === 'ready' && status.saved ? (
-          <View style={styles.saved}>
-            <Chip glass icon="heart" label={t('recipes.saved')} />
-          </View>
+          <SavedNote updating={status.updating} failure={status.failure} onRetry={retry} />
         ) : null}
         {list.map((r, i) => (
           <RecipeCard
@@ -107,6 +105,7 @@ export function RecipesScreen() {
             label={moreLoading ? t('recipes.moreLoading') : t('recipes.more')}
             disabled={moreLoading}
             onPress={() => void askMore()}
+            style={styles.button}
             testID="recipes-more"
           />
         ) : null}
@@ -121,7 +120,7 @@ export function RecipesScreen() {
 
 type T = ReturnType<typeof useTranslation>['t'];
 
-function failureText(kind: ReturnType<typeof failureOf>, t: T): string {
+function failureText(kind: RecipeFailure, t: T): string {
   switch (kind) {
     case 'limit':
       return t('recipes.limit');
@@ -129,9 +128,45 @@ function failureText(kind: ReturnType<typeof failureOf>, t: T): string {
       return t('recipes.offline');
     case 'unavailable':
       return t('recipes.unavailable');
+    case 'busy':
+      return t('recipes.busy');
     default:
       return t('recipes.failed');
   }
+}
+
+/** Над рецептами попереднього складу: нові ще підбираються або чому їх немає. */
+function SavedNote({
+  updating,
+  failure,
+  onRetry,
+}: {
+  updating: boolean;
+  failure: RecipeFailure | null;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const canRetry = failure !== null && failure !== 'limit' && failure !== 'unavailable';
+  return (
+    <View style={styles.saved} testID="recipes-saved">
+      <View style={styles.savedChip}>
+        <Chip glass icon="heart" label={t('recipes.saved')} />
+      </View>
+      <AppText variant="muted">
+        {updating || !failure ? t('recipes.updating') : failureText(failure, t)}
+      </AppText>
+      {canRetry ? (
+        <Button
+          ghost
+          height={44}
+          label={t('recipes.retry')}
+          onPress={onRetry}
+          style={styles.button}
+          testID="recipes-retry"
+        />
+      ) : null}
+    </View>
+  );
 }
 
 /** Стан під списком: порожньо, завантаження, offline, ліміт, помилка. */
@@ -152,7 +187,7 @@ function StateBlock({
         <View style={wrap} testID="recipes-need-more">
           <EmptyState
             icon="chef"
-            title={t('recipes.needMore')}
+            title={t(status.othersHidden ? 'recipes.needMoreMine' : 'recipes.needMore')}
             action={{
               label: t('recipes.addProducts'),
               icon: 'plus',
@@ -192,7 +227,11 @@ function StateBlock({
           {status.failure === 'limit' ? (
             <ErrorState title={t('recipes.limit')} />
           ) : (
-            <ErrorState title={t('recipes.failed')} retryLabel={t('recipes.retry')} onRetry={onRetry} />
+            <ErrorState
+              title={failureText(status.failure, t)}
+              retryLabel={t('recipes.retry')}
+              onRetry={onRetry}
+            />
           )}
         </View>
       );
@@ -206,7 +245,10 @@ const styles = StyleSheet.create({
   list: { gap: 10, flexGrow: 1 },
   state: { flex: 1, justifyContent: 'center' },
   compact: { paddingVertical: 20 },
-  saved: { flexDirection: 'row' },
+  saved: { gap: 8 },
+  savedChip: { flexDirection: 'row' },
+  // Button має flex: 1: у колонці він розтягнувся б на вільне місце або стиснувся.
+  button: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   empty: { textAlign: 'center', paddingVertical: 30 },
   source: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

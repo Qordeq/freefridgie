@@ -64,15 +64,17 @@ export function RecipeCard({
             <Chip glass icon="clock" label={view.minutes} />
             <Chip tone={view.status.complete ? 'pk' : 'py'} label={view.status.label} />
             {view.rescue ? <Chip tone="py" icon="alert" label={view.rescue} /> : null}
-            {view.ingredients.map((g) => (
-              <Chip
-                key={g.key}
-                tone={g.have ? 'pk' : 'py'}
-                icon={g.glyph}
-                label={g.name}
-                trailingIcon={g.have ? 'check' : 'plus'}
-              />
-            ))}
+            {view.ingredients
+              .filter((g) => view.rescueId === null || g.productId !== view.rescueId)
+              .map((g) => (
+                <Chip
+                  key={g.key}
+                  tone={g.have ? 'pk' : 'py'}
+                  icon={g.glyph}
+                  label={g.name}
+                  trailingIcon={g.have ? 'check' : 'plus'}
+                />
+              ))}
           </View>
         </View>
       </PressableScale>

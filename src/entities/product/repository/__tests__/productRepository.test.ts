@@ -162,4 +162,11 @@ describe('productRepository', () => {
         .run(),
     ).toThrow(/CHECK constraint/);
   });
+
+  it('задовгу назву обрізає до 80 символів: довшу сервер не прийме, і синхронізація стане', () => {
+    const { repo } = setup();
+    const p = repo.add({ name: `${'я'.repeat(79)}🧀🧀`, expiresOn: '2026-12-09' });
+    expect([...p.name]).toHaveLength(80);
+    expect(p.name.endsWith('я🧀')).toBe(true);
+  });
 });

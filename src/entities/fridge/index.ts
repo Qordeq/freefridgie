@@ -14,6 +14,7 @@ export {
   useFridges,
   useShelves,
 } from './hooks/useFridges';
+export { isMine, ownerMarks, type OwnerMark } from './model/owners';
 export {
   DEFAULT_LAYOUT,
   fitShelf,

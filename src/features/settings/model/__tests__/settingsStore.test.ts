@@ -7,6 +7,8 @@ describe('settingsStore', () => {
     const s = useSettingsStore.getState();
     expect(s.reminderOffsets).toEqual([2, 1, 0]);
     expect(s.reminderHour).toBe(9);
+    expect(s.reminderScope).toBe('all');
+    expect(s.recipeScope).toBe('all');
     expect(s.theme).toBe('chrome');
     expect(s.language).toBe('uk');
   });

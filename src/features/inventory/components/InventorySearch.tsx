@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet } from 'react-native';
 
+import { fitShelf, useFridgeLayout } from '@/entities/fridge';
 import { CATEGORIES, ProductRow, type Category } from '@/entities/product';
 import { AppText, FilterChips, SearchField } from '@/shared/ui';
 
@@ -15,6 +16,7 @@ type Filter = 'all' | Category;
  */
 export function InventorySearch({ items, onOpen }: { items: ShelfItem[]; onOpen: (id: string) => void }) {
   const { t } = useTranslation();
+  const layout = useFridgeLayout();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -54,7 +56,7 @@ export function InventorySearch({ items, onOpen }: { items: ShelfItem[]; onOpen:
             <ProductRow
               key={i.product.id}
               view={i.view}
-              subtitle={t(`shelves.${i.product.shelf}`)}
+              subtitle={t(`shelves.${fitShelf(i.product.shelf, layout)}`)}
               onPress={() => onOpen(i.product.id)}
               testID={`search-row-${i.product.id}`}
             />

@@ -142,7 +142,8 @@
       "mine": "From my items"
     },
     "needMore": "Add more products to get recipes",
-    "saves": "Saves: {{name}} ({{when}})",
+    "needMoreMine": "You don’t have enough items of your own. Add more, or choose “Everyone’s” for recipes in Profile",
+    "saves": "Expiring: {{name}} ({{when}})",
     "when": {
       "today": "today",
       "tomorrow": "tomorrow",
@@ -154,7 +155,9 @@
     "offline": "No connection",
     "offlineHint": "Recipes will appear once you are online",
     "retry": "Retry",
+    "updating": "Picking new recipes…",
     "failed": "Couldn't pick recipes",
+    "busy": "The AI is busy right now. Try again in a minute",
     "limit": "Today's recipe limit is used up. Try again tomorrow",
     "unavailable": "Recipes are not available yet",
     "unavailableHint": "The recipe server is not connected yet",
@@ -166,11 +169,17 @@
   },
   "alerts": {
     "title": "Alerts",
-    "expired": "{{name}} expired",
-    "expiresToday": "{{name}} expires today",
-    "expiresTomorrow": "{{name}} expires tomorrow",
-    "expiresIn": "{{name}} expires in {{count}} days",
+    "expired": "{{name}}: expired",
+    "expiresToday": "{{name}}: expires today",
+    "expiresTomorrow": "{{name}}: expires tomorrow",
+    "expiresIn_one": "{{name}}: expires in {{count}} day",
+    "expiresIn_other": "{{name}}: expires in {{count}} days",
     "empty": "All fresh — nothing is expiring"
+  },
+  "owners": {
+    "me": "Me",
+    "mine": "Your item",
+    "former": "Former member"
   },
   "settings": {
     "title": "Profile",
@@ -180,8 +189,11 @@
     "language": "Language",
     "notifications": "Notifications",
     "reminderAt": "Reminder at {{time}}",
-    "instant": "Instant warnings",
     "lead": "Notify before",
+    "scope": "Whose items to remind about",
+    "recipeScope": "Whose items to use in recipes",
+    "scopeMine": "Only mine",
+    "scopeAll": "Everyone’s",
     "days": "days",
     "less": "Less",
     "more": "More",
@@ -374,10 +386,10 @@
   "reminders": {
     "channel": "Expiry dates",
     "single": {
-      "today": "Today is the last day for {{name}}",
-      "tomorrow": "{{name}} expires tomorrow",
-      "inDays_one": "{{name}} expires in {{count}} day — check recipes",
-      "inDays_other": "{{name}} expires in {{count}} days — check recipes"
+      "today": "{{name}}: last day today",
+      "tomorrow": "{{name}}: expires tomorrow",
+      "inDays_one": "{{name}}: expires in {{count}} day — check recipes",
+      "inDays_other": "{{name}}: expires in {{count}} days — check recipes"
     },
     "digest": {
       "today": "Last day today: {{list}}",
@@ -389,7 +401,7 @@
     "listTwo": "{{a}} and {{b}}",
     "listMore": "{{list}} and {{count}} more",
     "prompt": {
-      "title": "Remind you before {{name}} goes bad?",
+      "title": "Remind you about the expiry date: {{name}}?",
       "text": "We will send a notification at {{time}} while the product can still be used.",
       "accept": "Remind me",
       "later": "Not now"
@@ -486,6 +498,8 @@
     "signedOut": "Signed out",
     "nameSaved": "Name saved",
     "nameError": "Could not save name",
+    "signOutUnsynced": "Sign out without syncing?",
+    "signOutUnsyncedText": "Syncing failed. Changes that are not on the server yet will be lost.",
     "syncing": "Syncing…",
     "syncError": "Sync failed — will retry later",
     "syncedAt": "Synced at {{time}}",

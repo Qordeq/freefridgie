@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 
-import { useAllActiveProducts, type Product } from '@/entities/product';
+import { useFridges } from '@/entities/fridge';
+import { productsInScope, useAllActiveProducts, type Product } from '@/entities/product';
+import { useAccount } from '@/features/account';
 import { useSettingsStore } from '@/features/settings';
 
 import { syncReminders, type ReminderPrefs } from '../syncReminders';
@@ -12,10 +14,14 @@ const DEBOUNCE_MS = 400;
 /**
  * Тримає заплановані нагадування в актуальному стані (SPEC §9): на старті,
  * після будь-якої зміни інвентарю чи налаштувань і при поверненні в foreground.
- * Нагадує про продукти всіх моїх холодильників, а не лише відкритого.
+ * Нагадує про продукти всіх моїх холодильників, а не лише відкритого; у спільних —
+ * про всі або лише про додані мною (налаштування reminderScope).
  */
 export function useReminderSync() {
   const { products, loaded } = useAllActiveProducts();
+  const { fridges } = useFridges();
+  const me = useAccount()?.id ?? null;
+  const scope = useSettingsStore((s) => s.reminderScope);
   const prefs = useSettingsStore(
     useShallow((s): ReminderPrefs => ({
       notificationsEnabled: s.notificationsEnabled,
@@ -29,10 +35,11 @@ export function useReminderSync() {
 
   useEffect(() => {
     if (!loaded) return;
-    latest.current = { products, prefs };
-    const id = setTimeout(() => void run(products, prefs, false), DEBOUNCE_MS);
+    const chosen = productsInScope(products, scope, fridges, me);
+    latest.current = { products: chosen, prefs };
+    const id = setTimeout(() => void run(chosen, prefs, false), DEBOUNCE_MS);
     return () => clearTimeout(id);
-  }, [loaded, products, prefs, language]);
+  }, [loaded, products, fridges, me, scope, prefs, language]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {

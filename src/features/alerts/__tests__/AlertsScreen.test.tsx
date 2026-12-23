@@ -12,6 +12,9 @@ import { AlertsScreen } from '../screens/AlertsScreen';
 jest.mock('@/entities/product/hooks/useActiveProducts', () => ({
   useActiveProducts: () => ({ products: mockProducts, error: undefined, loaded: true }),
 }));
+jest.mock('@/entities/fridge/hooks/useFridges', () => ({
+  useFridgeLayout: () => mockLayout,
+}));
 jest.mock('expo-router', () => ({
   router: { push: jest.fn() },
   useFocusEffect: jest.fn(),
@@ -20,6 +23,7 @@ jest.mock('expo-router', () => ({
 initI18n('uk');
 
 let mockProducts: Product[] = [];
+let mockLayout = { shelves: 3, door: true, drawers: 2 };
 
 function product(id: string, name: string, days: number | null, extra: Partial<Product> = {}): Product {
   return {
@@ -72,13 +76,13 @@ describe('AlertsScreen', () => {
     ];
     await renderScreen();
     const titles = screen
-      .getAllByText(/псується|прострочено/)
+      .getAllByText(/термін спливає|: прострочено/)
       .map((n) => (n.props as { children: string }).children);
     expect(titles).toEqual([
-      'Кефір прострочено',
-      'Йогурт псується сьогодні',
-      'Молоко псується завтра',
-      'Сир псується через 2 дні',
+      'Кефір: прострочено',
+      'Йогурт: термін спливає сьогодні',
+      'Молоко: термін спливає завтра',
+      'Сир: термін спливає через 2 дні',
     ]);
     expect(screen.queryByText(/Масло/)).toBeNull();
     expect(screen.getAllByText('Середня полиця')).toHaveLength(4);
@@ -88,5 +92,13 @@ describe('AlertsScreen', () => {
     mockProducts = [product('e', 'Масло', 10)];
     await renderScreen();
     expect(screen.getByText('Усе свіже — нічого не псується')).toBeOnTheScreen();
+  });
+
+  it('полицю прибрали з холодильника → показує ту, де продукт стоїть зараз', async () => {
+    mockLayout = { shelves: 3, door: false, drawers: 2 };
+    mockProducts = [product('a', 'Сік', 1, { shelf: 'door' })];
+    await renderScreen();
+    expect(screen.getByText('Нижня полиця')).toBeOnTheScreen();
+    expect(screen.queryByText('Дверцята')).toBeNull();
   });
 });

@@ -1,16 +1,34 @@
-import { consumeQuota, requireUser } from '../_shared/auth.ts';
-import { recipesRequest } from '../_shared/gemini.ts';
+import { type Attempt, BusyError, firstSuccess, statusOf } from '../_shared/attempts.ts';
+import { consumeQuota, refundQuota, requireUser } from '../_shared/auth.ts';
+import { recipesModels, recipesRequest } from '../_shared/gemini.ts';
 import { groqConfigured, groqRecipes } from '../_shared/groq.ts';
 import { HttpError, json, serve } from '../_shared/http.ts';
 import { InputError, parseRecipesInput, recipesPrompt, validateRecipes } from '../_shared/recipes.ts';
 
-/** Статус помилки Gemini SDK (ApiError має status), щоб вирішити, чи пробувати Groq. */
-function statusOf(e: unknown): number | null {
-  const s = (e as { status?: unknown } | null)?.status;
-  return typeof s === 'number' ? s : null;
+/** Застосунок чекає 45 с: усі спроби мають вкластися раніше. */
+const BUDGET_MS = 38_000;
+/** Зазвичай відповідь приходить за 2–7 с; довше — модель зависла, пробуємо іншу. */
+const ATTEMPT_MS = 9_000;
+
+/** Основна модель → запасна → Groq (якщо є ключ) → ще раз обидві з паузою. */
+function attemptsFor(prompt: string): Attempt<unknown[]>[] {
+  const { main, backup } = recipesModels();
+  const gemini = (model: string, delayMs = 0): Attempt<unknown[]> => ({
+    provider: model,
+    delayMs,
+    run: (timeoutMs) => recipesRequest(prompt, model, timeoutMs),
+  });
+  const groq: Attempt<unknown[]> = { provider: 'groq', run: (timeoutMs) => groqRecipes(prompt, timeoutMs) };
+  return [
+    gemini(main),
+    gemini(backup),
+    ...(groqConfigured() ? [groq] : []),
+    gemini(main, 1_500),
+    gemini(backup, 2_500),
+  ];
 }
 
-/** suggest-recipes (SPEC §8.5): ліміт → Gemini → (429/5xx) Groq → validateRecipes. */
+/** suggest-recipes (SPEC §8.5): ліміт → ШІ з повторами → validateRecipes. Збій ШІ не забирає спробу. */
 serve(async (req) => {
   const userId = await requireUser(req);
   let input;
@@ -21,23 +39,30 @@ serve(async (req) => {
     throw e;
   }
   await consumeQuota(userId, 'recipes');
-  const prompt = recipesPrompt(input);
 
-  let raw: unknown[];
-  let provider = 'gemini';
   try {
-    raw = await recipesRequest(prompt);
+    const { provider, value: raw } = await firstSuccess(attemptsFor(recipesPrompt(input)), {
+      budgetMs: BUDGET_MS,
+      attemptMs: ATTEMPT_MS,
+      onFail: (name, e) =>
+        console.warn(
+          JSON.stringify({
+            level: 'warn',
+            message: 'recipes attempt',
+            provider: name,
+            status: statusOf(e),
+            error: String(e).slice(0, 200),
+          }),
+        ),
+    });
+    const recipes = validateRecipes(raw, input.products, input.maxMissing);
+    console.log(
+      JSON.stringify({ level: 'info', message: 'recipes', provider, raw: raw.length, valid: recipes.length }),
+    );
+    return json({ recipes });
   } catch (e) {
-    const status = statusOf(e);
-    const retryable = status === null || status === 429 || status >= 500;
-    if (!retryable || !groqConfigured()) throw e;
-    provider = 'groq';
-    raw = await groqRecipes(prompt);
+    await refundQuota(userId, 'recipes');
+    if (e instanceof BusyError) throw new HttpError(503, 'busy');
+    throw e;
   }
-
-  const recipes = validateRecipes(raw, input.products, input.maxMissing);
-  console.log(
-    JSON.stringify({ level: 'info', message: 'recipes', provider, raw: raw.length, valid: recipes.length }),
-  );
-  return json({ recipes });
 });

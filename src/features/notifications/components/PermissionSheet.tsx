@@ -18,13 +18,12 @@ export function PermissionSheet({
   onAccept: () => void;
   onLater: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const product = name ? name.charAt(0).toLocaleLowerCase(i18n.language) + name.slice(1) : '';
+  const { t } = useTranslation();
   return (
     <Sheet
       visible={name !== null}
       onClose={onLater}
-      title={t('reminders.prompt.title', { name: product })}
+      title={t('reminders.prompt.title', { name: name ?? '' })}
       icon="bell"
       testID="permission-sheet">
       <AppText variant="muted">{t('reminders.prompt.text', { time })}</AppText>

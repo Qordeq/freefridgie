@@ -20,7 +20,7 @@ export function createSupabaseRecipeProvider(sb: SupabaseClient): RecipeProvider
       if (error) {
         if (error instanceof FunctionsHttpError) {
           const status = (error.context as { status?: number } | undefined)?.status;
-          throw new RecipeError(status === 429 ? 'limit' : 'server');
+          throw new RecipeError(status === 429 ? 'limit' : status === 503 ? 'busy' : 'server');
         }
         throw new RecipeError(error instanceof FunctionsFetchError ? 'network' : 'server');
       }

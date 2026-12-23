@@ -21,8 +21,10 @@ export type RecipeView = {
   minutes: string;
   /** «Усе є» / «Не вистачає N». */
   status: { label: string; complete: boolean };
-  /** «Рятує: сир (завтра)» — доповнення за SPEC §6. */
+  /** «Псується: сир (завтра)» — доповнення за SPEC §6. */
   rescue: string | null;
+  /** Продукт із позначки rescue: на картці його чип не повторюємо. */
+  rescueId: string | null;
   ingredients: IngredientView[];
 };
 
@@ -83,6 +85,7 @@ export function useRecipeView(products: readonly Product[], today: Date) {
                   : t('recipes.when.inDays', { count: rescue.days }),
           })
         : null,
+      rescueId: rescue?.product.id ?? null,
       ingredients,
     };
   };

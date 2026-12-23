@@ -15,8 +15,8 @@ export interface RecipeProvider {
   suggest(input: RecipeRequest): Promise<Recipe[]>;
 }
 
-/** unavailable — бекенд не налаштовано; limit — денний ліміт (429). */
-export type RecipeFailure = 'unavailable' | 'limit' | 'server' | 'network';
+/** unavailable — бекенд не налаштовано; limit — денний ліміт (429); busy — ШІ перевантажений (503). */
+export type RecipeFailure = 'unavailable' | 'limit' | 'busy' | 'server' | 'network';
 
 export class RecipeError extends Error {
   constructor(readonly kind: RecipeFailure) {

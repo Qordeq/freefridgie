@@ -1,5 +1,6 @@
 export { FridgeSwitcher } from './components/FridgeSwitcher';
 export { FridgeSheet } from './components/FridgeSheet';
+export { useProductOwners } from './hooks/useProductOwners';
 export {
   createInvite,
   createSharedFridge,
