@@ -1,4 +1,7 @@
-import { addDays, format, isValid, parse } from 'date-fns';
+import { addDays } from 'date-fns/addDays';
+import { format } from 'date-fns/format';
+import { isValid } from 'date-fns/isValid';
+import { parse } from 'date-fns/parse';
 
 /** Формат дати придатності в БД: 'YYYY-MM-DD' (без часу й часового поясу). */
 export const ISO_DATE = 'yyyy-MM-dd';

@@ -1,16 +1,7 @@
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { useSwing } from '@/shared/lib';
 import { motion, useTheme } from '@/shared/theme';
 
 /**
@@ -27,6 +18,9 @@ export function AppBackground() {
   );
 }
 
+/** Плями розмиті й повільні: 10 змін за секунду на око не відрізнити від 60. */
+const STEP_MS = 100;
+
 type OrbProps = {
   color: string;
   size: number;
@@ -36,21 +30,10 @@ type OrbProps = {
 };
 
 function Orb({ color, size, style, delayed, id }: OrbProps) {
-  const reduce = useReducedMotion();
   // animation-delay:-4s → друга пляма стартує з середини циклу
-  const p = useSharedValue(delayed ? motion.orbDelay / motion.orb : 0);
-
-  useEffect(() => {
-    if (reduce) return;
-    const ease = Easing.inOut(Easing.ease);
-    const loop = withRepeat(withTiming(0, { duration: motion.orb, easing: ease }), -1, true);
-    const firstLeg = withTiming(1, { duration: motion.orb - (delayed ? motion.orbDelay : 0), easing: ease });
-    p.set(withSequence(firstLeg, loop));
-  }, [delayed, p, reduce]);
-
-  const anim = useAnimatedStyle(() => ({
-    transform: [{ translateX: 40 * p.value }, { translateY: 60 * p.value }, { scale: 1 + 0.15 * p.value }],
-  }));
+  const p = useSwing(motion.orb, STEP_MS, delayed ? motion.orbDelay / motion.orb : 0);
+  const to = (end: number, start = 0) => p.interpolate({ inputRange: [0, 1], outputRange: [start, end] });
+  const anim = { transform: [{ translateX: to(40) }, { translateY: to(60) }, { scale: to(1.15, 1) }] };
 
   return (
     <Animated.View style={[{ position: 'absolute', width: size, height: size }, style, anim]}>
