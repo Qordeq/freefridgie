@@ -3,6 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Animated as RNAnimated,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -11,17 +12,16 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withRepeat,
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
+import { useSwing } from '@/shared/lib';
 import { fixed, fontSize, lineHeight, motion, radius, size, space, useTheme } from '@/shared/theme';
 import { AppText, Glass, Icon, type IconName } from '@/shared/ui';
 
@@ -199,30 +199,17 @@ function TabButton({
 }
 
 const FAB = size.fab;
+const RING_MIN = 5;
+const RING_MAX = 11;
+const RING_STEP_MS = 50;
 
 /** .fab — кругла кнопка камери 62px, піднята на 16px, з «пульсом» (pulse 2.4s). */
 function Fab({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
-  const reduce = useReducedMotion();
-  const pulse = useSharedValue(0);
-
-  useEffect(() => {
-    if (reduce) return;
-    pulse.set(
-      withRepeat(withTiming(1, { duration: motion.pulse / 2, easing: Easing.inOut(Easing.ease) }), -1, true),
-    );
-  }, [pulse, reduce]);
-
-  // box-shadow: 0 0 0 5px→11px var(--tint)
-  const ring = useAnimatedStyle(() => {
-    const spread = 5 + 6 * pulse.value;
-    return {
-      width: FAB + spread * 2,
-      height: FAB + spread * 2,
-      borderRadius: FAB / 2 + spread,
-      left: -spread,
-      top: -spread,
-    };
+  // box-shadow: 0 0 0 5px→11px var(--tint): кільце одразу найбільше, анімується лише масштаб.
+  const scale = useSwing(motion.pulse / 2, RING_STEP_MS).interpolate({
+    inputRange: [0, 1],
+    outputRange: [(FAB + RING_MIN * 2) / (FAB + RING_MAX * 2), 1],
   });
 
   return (
@@ -235,7 +222,7 @@ function Fab({ label, onPress }: { label: string; onPress: () => void }) {
         styles.fab,
         { transform: [{ translateY: -size.fabLift }, { scale: pressed ? 0.93 : 1 }] },
       ]}>
-      <Animated.View style={[styles.fabRing, { backgroundColor: colors.tint }, ring]} />
+      <RNAnimated.View style={[styles.fabRing, { backgroundColor: colors.tint, transform: [{ scale }] }]} />
       <View style={[styles.fabBody, { boxShadow: `0 0 34px ${colors.glow}` }]}>
         <Svg width={FAB} height={FAB} style={StyleSheet.absoluteFill}>
           <Defs>
@@ -284,7 +271,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   fab: { width: FAB, height: FAB },
-  fabRing: { position: 'absolute' },
+  fabRing: {
+    position: 'absolute',
+    top: -RING_MAX,
+    left: -RING_MAX,
+    width: FAB + RING_MAX * 2,
+    height: FAB + RING_MAX * 2,
+    borderRadius: FAB / 2 + RING_MAX,
+  },
   fabIcon: { position: 'relative', zIndex: 1 },
   fabBody: {
     width: FAB,

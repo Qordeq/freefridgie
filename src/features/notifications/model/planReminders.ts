@@ -1,4 +1,6 @@
-import { setHours, startOfDay, subDays } from 'date-fns';
+import { setHours } from 'date-fns/setHours';
+import { startOfDay } from 'date-fns/startOfDay';
+import { subDays } from 'date-fns/subDays';
 import type { TFunction } from 'i18next';
 
 import type { Product } from '@/entities/product';

@@ -1,10 +1,28 @@
 import type { ExpoConfig } from 'expo/config';
+import { withGradleProperties } from 'expo/config-plugins';
 
 // Лише публічні значення. Секрети (Gemini, Groq) живуть тільки в Supabase.
+/** Менший APK: без коду для чужих процесорів і без GIF/WebP, яких у застосунку немає. */
+const ANDROID_SIZE: Record<string, string> = {
+  // Код для 64-бітних телефонів. Емулятор на ПК потребує x86_64 (профіль emulator в eas.json).
+  reactNativeArchitectures: process.env.ANDROID_ARCH ?? 'arm64-v8a',
+  'expo.gif.enabled': 'false',
+  'expo.webp.enabled': 'false',
+};
+
+function withSmallApk(config: ExpoConfig): ExpoConfig {
+  return withGradleProperties(config, (c) => {
+    c.modResults = c.modResults.filter((p) => p.type !== 'property' || !(p.key in ANDROID_SIZE));
+    for (const [key, value] of Object.entries(ANDROID_SIZE))
+      c.modResults.push({ type: 'property', key, value });
+    return c;
+  });
+}
+
 const config: ExpoConfig = {
   name: 'FreeFridgie',
   slug: 'freefridgie',
-  version: '1.1.0',
+  version: '1.1.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'freefridgie',
@@ -74,4 +92,4 @@ const config: ExpoConfig = {
   },
 };
 
-export default config;
+export default withSmallApk(config);

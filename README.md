@@ -97,6 +97,7 @@ npm run emulator
 
 Команда запускає віртуальний телефон `FreeFridgie` (Android SDK у `C:\Android\Sdk` або `ANDROID_HOME`), ставить
 `release/FreeFridgie-preview.apk` і відкриває застосунок. Після нової збірки APK: `npm run emulator -- --reinstall`.
+APK для телефонів в емуляторі не запускається: для ПК зберіть окремий — `npx eas-cli build -p android --profile emulator`.
 
 ## 4. APK для встановлення / здачі
 
