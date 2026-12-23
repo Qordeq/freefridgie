@@ -1,6 +1,6 @@
 {
   "name": "freefridgie",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.3",
@@ -70,6 +70,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "web": "expo start --web",
+    "phone": "node scripts/phone.js",
+    "emulator": "node scripts/emulator.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
